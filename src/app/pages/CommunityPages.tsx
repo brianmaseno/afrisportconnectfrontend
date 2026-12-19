@@ -34,6 +34,15 @@ export function CommunityPage() {
 
       <div className="grid-2" style={{ marginBottom: 24 }}>
         <Panel>
+          <strong>Hospitality</strong>
+          <p style={{ margin: '8px 0 12px', color: 'var(--muted)', fontSize: 14 }}>
+            Find partner hotels, compare room options and request a stay.
+          </p>
+          <Link className="button button-green button-sm" to="/app/hospitality">
+            Browse hotels
+          </Link>
+        </Panel>
+        <Panel>
           <strong>Tourism</strong>
           <p style={{ margin: '8px 0 12px', color: 'var(--muted)', fontSize: 14 }}>
             Explore destinations and book fan travel experiences across Africa.
@@ -223,10 +232,14 @@ function EventGrid({
   onRetry: () => void;
 }) {
   const [rsvped, setRsvped] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<string[]>([]);
 
   const rsvp = useMutation(async (slug: string, title: string) => {
-    await api.post(`/events/${slug}/rsvp`);
-    setRsvped(title);
+    const result = await api.post<{ ticket?: { id: number } }>(`/events/${slug}/rsvp`);
+    if (result?.ticket) {
+      setConfirmed((current) => [...current, slug]);
+      setRsvped(title);
+    }
   });
 
   return (
@@ -259,14 +272,15 @@ function EventGrid({
                   <Link className="button button-outline button-sm" to={`/app/events/${ev.slug}`}>
                     View details
                   </Link>
-                  <button
+                  {ev.rsvp_confirmed || confirmed.includes(ev.slug) ? <Badge tone="green">RSVP confirmed</Badge>
+                    : Number(ev.ticket_price ?? ev.price ?? 0) === 0 && !ev.ticket_categories?.length && <button
                     className="button button-green button-sm"
                     type="button"
                     disabled={rsvp.pending}
                     onClick={() => void rsvp.run(ev.slug, ev.title)}
                   >
                     {rsvp.pending ? 'Saving…' : 'RSVP'}
-                  </button>
+                  </button>}
                 </div>
               </Panel>
             ))}

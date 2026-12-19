@@ -21,7 +21,9 @@ export function AppHomePage() {
   const eventList = extractList<EventItem>(events.data);
 
   const tier = user?.membership?.tier?.name ?? 'Free';
-  const clubName = user?.preferred_club?.name;
+  const club = user?.preferred_club;
+  const clubName = club?.name;
+  const clubCrest = mediaUrl(club?.logo);
   const firstName = user?.name?.split(' ')[0] ?? 'there';
 
   return (
@@ -30,6 +32,15 @@ export function AppHomePage() {
           plate, so signing in feels like arriving somewhere. */}
       <section className="dash-hero grain">
         <div className="dash-hero-copy">
+          {club?.slug && (
+            <Link className="dash-club" to={'/app/clubs/' + encodeURIComponent(club.slug)}>
+              <span className="dash-club-crest">
+                {clubCrest ? <img src={clubCrest} alt="" /> : club.name.slice(0, 3).toUpperCase()}
+              </span>
+              <span><small>Your club</small><strong>{club.name}</strong></span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          )}
           <p className="eyebrow">{clubName ? `${clubName} supporter` : 'Your account'}</p>
           <h1 className="display">
             Welcome back, <span className="accent">{firstName}.</span>

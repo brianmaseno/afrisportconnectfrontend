@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Motion layer.
+   Loaded last. Everything here is additive: remove the import in main.tsx and
+   the site still works, just stiller. All of it is switched off under
+   `prefers-reduced-motion: reduce`.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- Headline wipe ------------------------------------------------------
+     Section headings rise out of a mask as their block scrolls in. The negative
+     inset keeps italic overhangs and descenders from being clipped at rest. */
+  .reveal h2.display {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.35em;
+    transition:
+      clip-path 1s var(--ease) 0.12s,
+      translate 1s var(--ease) 0.12s;
+  }
+
+  .reveal.visible h2.display {
+    clip-path: inset(-0.25em);
+    translate: 0 0;
+  }
+
+  /* Eyebrow rule draws itself */
+  .eyebrow.reveal::before {
+    width: 0;
+    transition: width 0.9s var(--ease) 0.35s;
+  }
+
+  .eyebrow.reveal.visible::before {
+    width: 26px;
+  }
+
+  /* --- Page-hero title: word by word -------------------------------------- */
+  .word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    /* Room for ascenders and descenders inside the mask */
+    padding: 0.1em 0.04em 0.14em;
+    margin: -0.1em -0.04em -0.14em;
+  }
+
+  .word > span {
+    display: inline-block;
+    animation: word-rise 0.95s var(--ease) both;
+    animation-delay: calc(var(--i) * 70ms + 180ms);
+  }
+
+  /* --- Floodlight sweep across both heroes -------------------------------- */
+  .hero-veil::after,
+  .page-hero-veil::after {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 34%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.09) 45%, rgba(232, 201, 106, 0.1) 55%, transparent);
+    transform: translateX(-140%) skewX(-18deg);
+    animation: floodlight 9s var(--ease-in-out) 1.2s infinite;
+    pointer-events: none;
+  }
+
+  /* --- Kit stripes march --------------------------------------------------
+     57.4px is one full repeat of the 52px pattern measured along the x-axis at
+     115deg, so the loop has no visible seam. */
+  .kit-stripe,
+  .event-invite-panel::before,
+  .story-callout::before,
+  .about-captain::before {
+    animation: stripe-march 2.6s linear infinite;
+  }
+
+  /* --- Page change: a diagonal band crosses the screen --------------------- */
+  .page-wipe {
+    position: fixed;
+    inset: -10% auto -10% 0;
+    width: 70vw;
+    z-index: 1100;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ink) 30%,
+      var(--ink) 82%,
+      var(--gold) 82%,
+      var(--gold) 84%,
+      var(--green-bright) 84%,
+      var(--green-bright) 86%,
+      transparent 86%
+    );
+    transform: translateX(-110%) skewX(-14deg);
+    animation: page-wipe 0.6s var(--ease-in-out) both;
+  }
+
+  /* --- Cursor glow --------------------------------------------------------- */
+  .cursor-glow {
+    position: fixed;
+    left: -210px;
+    top: -210px;
+    width: 420px;
+    height: 420px;
+    z-index: 900;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(232, 201, 106, 0.16), rgba(20, 160, 110, 0.08) 42%, transparent 68%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .cursor-glow.on {
+    opacity: 1;
+  }
+
+  /* --- Scroll-linked motion (browsers with view timelines) -----------------
+     Uses the individual `scale` / `translate` properties so the existing
+     hover `transform`s keep working on the same elements. */
+  @supports (animation-timeline: view()) {
+    .media-frame img,
+    .home-dest-link img,
+    .touchline-link > img,
+    .event-shot img,
+    .story-inline-photo img {
+      animation: settle both linear;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+
+    /* Squad numbers drift against the scroll */
+    .section-head::after {
+      animation: drift-up both linear;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    /* The chant band leans into the scroll, on top of its own marquee */
+    .home-chant-track {
+      animation:
+        marquee 38s linear infinite,
+        lean linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+/* --- 3D tilt on feature cards (pointer devices only) ---------------------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-tilt]:hover {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+  }
+}
+
+/* --- Rolling ball on the reading-progress bar ----------------------------- */
+.scroll-ball {
+  position: absolute;
+  top: -6px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b1f3a' d='M12 7.4l4.4 3.2-1.7 5.2H9.3l-1.7-5.2z'/%3E%3Cpath stroke='%230b1f3a' stroke-width='1.6' d='M12 7.4V2M16.4 10.6l5-1.6M14.7 15.8l3.2 4.4M9.3 15.8l-3.2 4.4M7.6 10.6l-5-1.6'/%3E%3C/svg%3E")
+    center / cover;
+  box-shadow:
+    0 2px 8px rgba(4, 12, 24, 0.5),
+    0 0 0 1px var(--gold);
+  transition: opacity 0.4s var(--ease);
+}
+
+@keyframes word-rise {
+  from { transform: translateY(115%) rotate(4deg); }
+  to { transform: none; }
+}
+
+@keyframes floodlight {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  55%, 100% { transform: translateX(440%) skewX(-18deg); }
+}
+
+@keyframes stripe-march {
+  to { background-position: 57.4px 0; }
+}
+
+@keyframes page-wipe {
+  from { transform: translateX(-110%) skewX(-14deg); }
+  to { transform: translateX(170%) skewX(-14deg); }
+}
+
+@keyframes settle {
+  from { scale: 1.22; }
+  to { scale: 1; }
+}
+
+@keyframes drift-up {
+  from { translate: 0 46px; }
+  to { translate: 0 -46px; }
+}
+
+@keyframes lean {
+  from { translate: 3% 0; }
+  to { translate: -3% 0; }
+}

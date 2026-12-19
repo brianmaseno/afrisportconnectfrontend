@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useApi, useMutation } from '../../lib/useApi';
 import { api, extractList } from '../../lib/api';
 import { formatDate, formatNumber, labelOf } from '../../lib/format';
 import { Alert } from '../../components/Field';
 import { Badge, DataState, PageHeader, Panel, Row, Section, Stat } from '../ui';
 import type { FootballMatch } from '../../lib/types';
+import { FantasyGameweek } from './FantasyGameweek';
 
 type Tab = 'predictions' | 'fantasy';
 
 export function PlayzonePage() {
-  const [tab, setTab] = useState<Tab>('predictions');
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('tab') === 'fantasy' ? 'fantasy' : 'predictions';
 
   return (
     <>
@@ -19,15 +22,15 @@ export function PlayzonePage() {
       />
 
       <div className="segmented" role="group" aria-label="Play zone sections">
-        <button type="button" aria-pressed={tab === 'predictions'} onClick={() => setTab('predictions')}>
+        <button type="button" aria-pressed={tab === 'predictions'} onClick={() => setParams({})}>
           Predictions
         </button>
-        <button type="button" aria-pressed={tab === 'fantasy'} onClick={() => setTab('fantasy')}>
+        <button type="button" aria-pressed={tab === 'fantasy'} onClick={() => setParams({ tab: 'fantasy' })}>
           Fantasy
         </button>
       </div>
 
-      {tab === 'predictions' ? <Predictions /> : <Fantasy />}
+      {tab === 'predictions' ? <Predictions /> : <FantasyGameweek />}
     </>
   );
 }
@@ -202,68 +205,3 @@ function Predictions() {
 }
 
 /* -------------------------------------------------------------------------- */
-
-function Fantasy() {
-  const squad = useApi<{
-    players?: { id: number; name?: string; position?: string; points?: number }[];
-    points?: number;
-    rank?: number;
-  }>('/fantasy/squad');
-
-  const players = squad.data?.players ?? [];
-
-  const rescore = useMutation(async () => {
-    await api.post("/fantasy/score");
-    squad.reload();
-  });
-
-  return (
-    <>
-      <div className="grid-3" style={{ marginBottom: 24 }}>
-        <Stat label="Squad points" value={formatNumber(squad.data?.points ?? 0)} />
-        <Stat label="Rank" value={squad.data?.rank ? `#${formatNumber(squad.data.rank)}` : '—'} />
-        <Stat label="Players" value={formatNumber(players.length)} />
-      </div>
-
-      {rescore.error && <Alert>{rescore.error}</Alert>}
-
-      <Section
-        title="My squad"
-        action={
-          <button
-            className="button button-outline button-sm"
-            type="button"
-            disabled={rescore.pending}
-            onClick={() => void rescore.run()}
-          >
-            {rescore.pending ? "Updating…" : "Refresh score"}
-          </button>
-        }
-      >
-        <Panel className="panel-flush">
-          <DataState
-            loading={squad.loading}
-            error={squad.error}
-            data={players}
-            onRetry={squad.reload}
-            empty={{
-              title: 'No squad yet',
-              body: 'Build your fantasy squad in the mobile app, then track it here.',
-            }}
-          >
-            {(items) =>
-              items.map((p) => (
-                <Row
-                  key={p.id}
-                  title={p.name ?? 'Player'}
-                  meta={p.position ?? ''}
-                  right={<Badge tone="green">{formatNumber(p.points)} pts</Badge>}
-                />
-              ))
-            }
-          </DataState>
-        </Panel>
-      </Section>
-    </>
-  );
-}

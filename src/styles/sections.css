@@ -148,3 +148,175 @@ main section + section:not([class*="plate-dark"]) {
 .page-hero + section {
   padding-top: clamp(64px, 7vw, 104px);
 }
+
+/* ==========================================================================
+   Sport layer.
+   Pitch markings, squad numbers, kit stripes and scoreboards — shared by every
+   public page so the whole site reads as football, not as a brochure.
+   ========================================================================== */
+
+:root {
+  /* A full pitch drawn in hairlines; the low opacity is baked into the stroke
+     so it can be stacked as a plain background layer. */
+  --pitch-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 640' fill='none' stroke='%23fff' stroke-opacity='.085' stroke-width='2'%3E%3Crect x='30' y='30' width='1140' height='580'/%3E%3Cpath d='M600 30v580M30 170h170v300H30M30 250h62v140H30M1170 170h-170v300h170M1170 250h-62v140h62M200 262a96 96 0 0 1 0 116M1000 262a96 96 0 0 0 0 116'/%3E%3Ccircle cx='600' cy='320' r='96'/%3E%3Ccircle cx='600' cy='320' r='4' fill='%23fff' fill-opacity='.085'/%3E%3C/svg%3E");
+  --kit-stripe: repeating-linear-gradient(
+    115deg,
+    var(--gold) 0 18px,
+    transparent 18px 26px,
+    var(--green-bright) 26px 44px,
+    transparent 44px 52px
+  );
+}
+
+/* Drop-in overlay for photographic heroes */
+.pitch-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pitch-lines) center 62% / max(1180px, 104%) auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 46%, transparent 98%);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 46%, transparent 98%);
+}
+
+/* Dark plates are floodlit pitches */
+.plate-dark {
+  background:
+    var(--pitch-lines) center / max(1180px, 100%) auto no-repeat,
+    radial-gradient(1100px 620px at 12% -10%, rgba(11, 110, 79, 0.34), transparent 62%),
+    radial-gradient(900px 560px at 92% 8%, rgba(0, 184, 217, 0.16), transparent 60%),
+    linear-gradient(175deg, #0b1f3a 0%, #0b1b32 58%, #081527 100%);
+}
+
+/* Thin two-colour band, like the trim on a shirt cuff */
+.kit-stripe {
+  display: block;
+  height: 5px;
+  background: var(--kit-stripe);
+}
+
+/* --- Squad numbers -------------------------------------------------------
+   Every section header on a page gets its shirt number, counted in CSS so no
+   component has to know its position. */
+main.page {
+  counter-reset: squad;
+}
+
+.section-head {
+  counter-increment: squad;
+}
+
+@media (min-width: 901px) {
+  .section-head > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .section-head > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .section-head::after {
+    content: counter(squad, decimal-leading-zero);
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(72px, 8.4vw, 124px);
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--gold-line);
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+/* --- Scoreboard ---------------------------------------------------------- */
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  color: #fff;
+  background:
+    var(--pitch-lines) center / 900px auto no-repeat,
+    linear-gradient(160deg, var(--ink-4) 0%, var(--ink) 55%, #081527 100%);
+  border: 1px solid var(--gold-line);
+  box-shadow: var(--shadow-lg);
+}
+
+.scoreboard-cell {
+  position: relative;
+  padding: 28px 26px 26px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 0 -1px -1px 0;
+}
+
+.scoreboard-cell::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 0;
+  width: 34px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--green-bright), var(--gold));
+}
+
+.scoreboard-value {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(34px, 4.2vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #fff 25%, var(--gold-soft));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scoreboard-value small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  margin-left: 3px;
+}
+
+.scoreboard-label {
+  display: block;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/* --- Tag: small uppercase label used on event and story cards ------------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+}
+
+.tag-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(11, 110, 79, 0.25);
+}

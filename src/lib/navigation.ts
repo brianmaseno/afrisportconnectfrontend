@@ -60,5 +60,11 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
+/** Plain top-level links that sit beside the mega-menu groups. */
+export const navLinks: NavItem[] = [
+  { to: '/events', label: 'Events', blurb: 'Where we show up: tournaments and sports days we sponsor.' },
+  { to: '/stories', label: 'Stories', blurb: 'The athletes and people we stand behind.' },
+];
+
 /** Flat list used by the footer sitemap. */
 export const allRoutes: NavItem[] = navGroups.flatMap((group) => group.items);

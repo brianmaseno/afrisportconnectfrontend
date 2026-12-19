@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { API_ORIGIN } from '../lib/api';
 import { brand } from '../lib/media';
 import { navGroups } from '../lib/navigation';
 import './Footer.css';
@@ -74,13 +75,15 @@ export function Footer() {
           <nav className="footer-col" aria-label="Company">
             <h3>Company</h3>
             <Link to="/about">About</Link>
+            <Link to="/events">Events</Link>
+            <Link to="/stories">Stories</Link>
             <Link to="/impact">Impact &amp; ESG</Link>
             <a href="mailto:support@clubconnect.africa">Help centre</a>
             <a href="mailto:support@clubconnect.africa?subject=Afrisport%20Connect%20feedback">
               Feedback
             </a>
             <a href="mailto:support@clubconnect.africa">Contact</a>
-            <a href="/admin/login">Admin sign in</a>
+            <a href={`${API_ORIGIN}/admin/login`}>Admin sign in</a>
           </nav>
         </div>
 

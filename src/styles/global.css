@@ -46,9 +46,9 @@
   --on-dark-line: rgba(255, 255, 255, 0.12);
 
   /* Type */
-  --font-display: "Manrope", "Segoe UI", sans-serif;
-  --font-body: "DM Sans", "Segoe UI", sans-serif;
-  --font-accent: "Instrument Serif", Georgia, serif;
+  --font-body: "Roboto Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+  --font-accent: var(--font-body);
 
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06), 0 2px 8px rgba(11, 31, 58, 0.05);

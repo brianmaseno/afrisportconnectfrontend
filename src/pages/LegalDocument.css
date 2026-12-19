@@ -31,7 +31,7 @@
 
 .legal-doc-body h2 {
   margin: 1.75rem 0 0.65rem;
-  font: 800 1.05rem "Manrope", sans-serif;
+  font: 800 1.05rem var(--font-display);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -90,7 +90,7 @@
 }
 
 .legal-doc-links a {
-  font: 700 13px "Manrope", sans-serif;
+  font: 700 13px var(--font-display);
   color: var(--ink-soft);
   text-decoration: underline;
   text-underline-offset: 3px;

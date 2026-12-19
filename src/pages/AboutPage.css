@@ -1,146 +1,213 @@
-.about-section {
-  padding: clamp(3.5rem, 8vw, 5.5rem) 0;
+.about-club {
+  background:
+    radial-gradient(900px 520px at 100% 0%, rgba(20, 160, 110, 0.08), transparent 60%),
+    var(--paper);
 }
 
-.about-section-alt {
-  background: linear-gradient(180deg, var(--ink) 0%, #0a1a30 100%);
+/* Scoreboard rides up over the hero's bottom edge. The 1px of padding stops
+   its negative margin collapsing through and dragging the whole section up. */
+.page-hero + .about-club {
+  padding-top: 1px;
+}
+
+.about-scoreboard {
+  position: relative;
+  z-index: 4;
+  margin-top: -64px;
+  margin-bottom: clamp(56px, 7vw, 96px);
+}
+
+/* Line-up: founder card + mission ---------------------------------------- */
+.about-lineup {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.about-captain {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 10px;
+  min-height: 420px;
+  padding: clamp(26px, 3.4vw, 40px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
   color: var(--on-dark);
-}
-
-.about-section-alt .about-lead,
-.about-section-alt .muted {
-  color: var(--on-dark-muted);
-}
-
-.about-heading {
-  max-width: 18ch;
-  margin: 0.4rem 0 1rem;
-}
-
-.about-lead {
-  max-width: 62ch;
-  font-size: 1.125rem;
-  line-height: 1.65;
-  color: var(--muted);
-}
-
-.about-grid {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-}
-
-.about-card {
-  padding: 1.5rem 1.6rem;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 12px 40px rgba(11, 31, 58, 0.06);
-}
-
-.about-section-alt .about-card {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--on-dark-line);
-  box-shadow: none;
-  color: var(--on-dark);
-}
-
-.about-card h3 {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-}
-
-.about-card p,
-.about-card li {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.about-section-alt .about-card p,
-.about-section-alt .about-card li {
-  color: var(--on-dark-muted);
-}
-
-.about-card ul {
-  margin: 1rem 0 0;
-  padding-left: 1.1rem;
-}
-
-.about-card li {
-  margin-bottom: 0.35rem;
-}
-
-.about-role {
-  font-weight: 600;
-  color: var(--green) !important;
-  margin-top: -0.35rem !important;
-}
-
-.about-grid-founder {
-  margin-top: 0;
-}
-
-.about-card-founder .about-heading {
-  max-width: 16ch;
-}
-
-.about-card-founder .about-lead {
-  margin-top: 0.75rem;
-}
-
-.about-compare {
-  display: grid;
-  gap: 1rem;
-  margin-top: 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.about-compare > div {
-  display: grid;
-  gap: 0.35rem;
-  padding: 1.25rem 1.4rem;
-  border-radius: 16px;
+  background:
+    var(--pitch-lines) center / 760px auto no-repeat,
+    radial-gradient(420px 320px at 85% 0%, rgba(20, 160, 110, 0.44), transparent 68%),
+    linear-gradient(165deg, var(--ink-4), #081527);
   border: 1px solid var(--gold-line);
-  background: rgba(212, 175, 55, 0.06);
+  box-shadow: var(--shadow-lg);
 }
 
-.about-compare strong {
-  color: var(--gold);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+.about-captain::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--kit-stripe);
+}
+
+/* Shirt-number treatment for the founder's initials */
+.about-captain-initials {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(150px, 17vw, 230px);
+  line-height: 0.9;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(232, 201, 106, 0.4);
+  pointer-events: none;
+}
+
+.about-captain h3 {
+  margin: 8px 0 0;
+  font-size: clamp(34px, 4.4vw, 56px);
+}
+
+.about-captain-role {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.about-captain p:last-child {
+  margin: 8px 0 0;
+  max-width: 46ch;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.about-mission {
+  padding: clamp(26px, 3.4vw, 40px);
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.about-mission-lead {
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 19.5px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.about-mission h4 {
+  margin: 10px 0 0;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.about-pills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* FAQ -------------------------------------------------------------------- */
+.about-faq-section {
+  background: var(--paper-2);
 }
 
 .about-faq {
   display: grid;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 12px;
+  max-width: 860px;
 }
 
-.about-faq-item {
-  padding: 1.25rem 1.4rem;
-  border-radius: 14px;
+/* `details.` outranks the shared [class$="-item"] transition in sections.css */
+details.about-faq-item {
+  border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--surface);
+  transition:
+    border-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+
+.about-faq-item[open],
+.about-faq-item:hover {
+  border-color: var(--gold-line);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.about-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-faq-item summary::after {
+  content: "+";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--green-deep);
+  border: 1px solid var(--line);
+  transition:
+    rotate 0.4s var(--ease),
+    background 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.about-faq-item[open] summary::after {
+  rotate: 45deg;
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
 }
 
 .about-faq-item h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .about-faq-item p {
   margin: 0;
+  padding: 0 24px 22px;
+  max-width: 68ch;
   color: var(--muted);
   line-height: 1.6;
 }
 
 .about-contact {
-  margin-top: 2rem;
+  margin: 2rem 0 0;
+  color: var(--muted);
 }
 
-.about-contact a {
-  color: var(--green);
+@media (max-width: 900px) {
+  .about-lineup {
+    grid-template-columns: 1fr;
+  }
+
+  .about-captain {
+    min-height: 360px;
+  }
 }

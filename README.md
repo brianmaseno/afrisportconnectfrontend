@@ -13,6 +13,25 @@ npm run dev
 
 Opens at http://localhost:5173
 
+### Google sign-in
+
+Create a Google OAuth client of type Web application. Add the exact local origin
+you open as an authorized JavaScript origin, such as http://127.0.0.1:5173 or
+http://localhost:5173. Set the same public client ID as
+`GOOGLE_CLIENT_ID` in `backend/.env` and `VITE_GOOGLE_CLIENT_ID` in
+`website/.env.development.local`. Restart the local servers and apply the Laravel
+migrations with `php artisan migrate`. The button uses Google Identity Services
+and does not require a client secret.
+
+New members choose Google on the sign-up form, then finish the Fan Passport
+onboarding steps. Members with an existing password sign in and connect their
+matching Gmail or Workspace account under Profile. Google sign-in then uses
+the linked account and respects the member's two-factor settings.
+
+The API needs PHP GD with JPEG, PNG and WebP support to re-encode uploaded images.
+When serving the API behind a reverse proxy, set the actual proxy addresses or
+CIDR ranges in `TRUSTED_PROXIES` so the API can rate-limit by the real client IP.
+
 ## Production build
 
 ```bash
@@ -81,6 +100,19 @@ Shared primitives available to any page: `.shell`, `.plate-dark`, `.grain`, `.di
 `.accent`, `.eyebrow`, `.button` (`-green` / `-gold` / `-dark` / `-ghost` / `-outline`),
 `.card`, `.glass`, `.chip`, `.media-frame`, `.link-arrow`, `.stat-value`, `.rule-gold`.
 
+### Sport layer
+
+`styles/sections.css` also carries the motifs that make the public pages read as a
+sports site. They use the existing tokens only (no new colours or fonts):
+
+| Primitive | What it does |
+|-----------|--------------|
+| `--pitch-lines` / `.pitch-lines` | Hairline pitch markings; layered into `.plate-dark` and both heroes |
+| `.kit-stripe` / `--kit-stripe` | Gold-and-emerald diagonal trim along hero and card edges |
+| Squad numbers | Every `.section-head` is numbered by a CSS counter on `main.page` |
+| `.scoreboard` + `.scoreboard-cell` | Dark stat board (`-value`, `-label`) |
+| `.tag`, `.tag-live` | Small gold label for event and story cards |
+
 Headings inherit their colour, so a section that sets `color` (e.g. `.plate-dark`)
 carries through to its headings without per-heading overrides.
 
@@ -93,6 +125,8 @@ carries through to its headings without per-heading overrides.
 | `Counter` | Counts up when scrolled into view |
 | `ScrollProgress` | Reading-progress bar under the nav |
 | `useParallax` | Writes a `--parallax` px value for CSS to consume |
+| `usePointerFx` | One pointer listener: cursor glow + 3D tilt on any `[data-tilt]` card |
+| `styles/motion.css` | Loaded last. Headline wipes, word-by-word page-hero titles, floodlight sweep, marching kit stripes, page-change wipe, rolling ball on the progress bar, and scroll-linked image/number motion (`animation-timeline: view()`, progressive enhancement) |
 
 Every animation is disabled under `prefers-reduced-motion: reduce`.
 
@@ -101,6 +135,25 @@ Every animation is disabled under `prefers-reduced-motion: reduce`.
 `src/lib/navigation.ts` is the single source of truth for the 20 marketing routes,
 grouped into Product / Ecosystem / Delivery / Trust. Both the nav mega-menu and the
 footer sitemap render from it — add a route there, not in two places.
+
+`navLinks` in the same file holds the plain top-level links beside the groups
+(**Events**, **Stories**).
+
+## Events & stories
+
+| Route | Page | Content |
+|-------|------|---------|
+| `/events` | `pages/EventsPage.tsx` | Aviation Sports Day report + photo gallery with a native `<dialog>` lightbox |
+| `/stories` | `pages/StoriesPage.tsx` | Story index |
+| `/stories/ruth-ngei` | `pages/StoriesPage.tsx` (`RuthStoryPage`) | Ruth Ngei feature |
+
+Content is static and lives in `src/lib/community.ts` — add an event photo or a story
+there. `components/Touchline.tsx` is the teaser used on Home and About.
+
+**Ruth Ngei photos.** The story pages are type-led until photos are supplied. Drop
+files named `ruth-1.jpg` (portrait, used in the hero and cards), `ruth-2.jpg` and
+`ruth-3.jpg` (inline) into `public/images/ruthngei/` and they appear with no code
+change; `<StoryPhoto>` hides any slot whose file is missing.
 
 ## Store links
 

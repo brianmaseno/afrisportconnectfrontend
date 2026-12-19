@@ -59,7 +59,7 @@
 .ds-swatch code {
   font-size: 11px;
   color: var(--ink-soft);
-  font-family: "DM Sans", monospace;
+  font-family: var(--font-body);
 }
 
 .ds-type {

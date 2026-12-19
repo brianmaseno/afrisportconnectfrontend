@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Brand } from './Brand';
-import { navGroups } from '../lib/navigation';
+import { navGroups, navLinks } from '../lib/navigation';
 import { useAuth } from '../lib/auth';
 import { APP_ENABLED } from '../lib/api';
 import './Nav.css';
@@ -98,6 +98,17 @@ export function Nav() {
               </div>
             </div>
           ))}
+
+          {navLinks.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => (isActive ? 'nav-top active' : 'nav-top')}
+              onMouseEnter={() => setOpenGroup(null)}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="nav-actions">
@@ -142,6 +153,20 @@ export function Nav() {
           <NavLink to="/" end className="drawer-link drawer-lead">
             Home
           </NavLink>
+
+          <section className="drawer-group">
+            <h3>Events &amp; stories</h3>
+            {navLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
+              >
+                {item.label}
+                <em aria-hidden="true">→</em>
+              </NavLink>
+            ))}
+          </section>
 
           {navGroups.map((group) => (
             <section key={group.label} className="drawer-group">

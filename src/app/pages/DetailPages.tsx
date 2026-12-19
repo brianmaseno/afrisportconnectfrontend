@@ -4,8 +4,11 @@ import { useApi, useMutation } from '../../lib/useApi';
 import { api, extractList, mediaUrl } from '../../lib/api';
 import { goToCheckout, payments } from '../../lib/payments';
 import { formatDate, formatMoney, formatNumber, initials, labelOf, relativeTime } from '../../lib/format';
+import { media } from '../../lib/media';
+import type { FootballMatch } from '../../lib/types';
 import { Alert, TextField } from '../../components/Field';
 import { Badge, DataState, PageHeader, Panel, Row, Section, Stat } from '../ui';
+import { MatchTeams } from './MatchesPage';
 
 /* -------------------------------------------------------------------------- */
 /* Message thread                                                              */
@@ -655,7 +658,7 @@ export function TalentProfilePage() {
               <input
                 ref={highlightRef}
                 type="file"
-                accept="video/*"
+                accept="video/mp4,video/quicktime,video/webm"
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -665,7 +668,7 @@ export function TalentProfilePage() {
               <input
                 ref={cvRef}
                 type="file"
-                accept=".pdf,.doc,.docx"
+                accept=".pdf,application/pdf"
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -754,30 +757,21 @@ export function TalentProfilePage() {
 
 export function MatchPage() {
   const { id = '' } = useParams();
-  const match = useApi<{
-    home_team?: unknown;
-    away_team?: unknown;
-    home_score?: number | null;
-    away_score?: number | null;
-    kickoff_at?: string | null;
-    venue?: string | null;
-    status?: string;
-  }>(`/matches/${id}`, [id]);
-  const h2h = useApi<unknown>(`/matches/${id}/head-to-head`, [id]);
+  const match = useApi<FootballMatch>(`/matches/${id}`, [id], { summary_only: true });
+  const h2h = useApi<{ matches: FootballMatch[] }>(`/matches/${id}/head-to-head`, [id]);
 
   const m = match.data;
 
   return (
-    <>
-      <PageHeader
-        title={m ? `${labelOf(m.home_team) || 'TBC'} v ${labelOf(m.away_team) || 'TBC'}` : 'Match'}
-        subtitle={[m?.venue, formatDate(m?.kickoff_at, true)].filter(Boolean).join(' · ')}
-        actions={
-          <Link className="button button-outline button-sm" to="/app/matches">
-            Match centre
-          </Link>
-        }
-      />
+    <div className="football-page">
+      <header className="match-banner match-detail-banner">
+        <img src={media.nightMatch} alt="" fetchPriority="high" />
+        <div>
+          <h1>{m ? `${labelOf(m.home_team) || 'TBC'} v ${labelOf(m.away_team) || 'TBC'}` : 'Match details'}</h1>
+          {m && <p>{[labelOf(m.competition), m.venue, formatDate(m.kickoff_at, true)].filter(Boolean).join(' · ')}</p>}
+          <Link className="button button-gold button-sm" to="/app/matches">Back to Match Centre</Link>
+        </div>
+      </header>
 
       <DataState
         loading={match.loading}
@@ -789,11 +783,9 @@ export function MatchPage() {
       >
         {(item) => (
           <>
-            <Panel style={{ marginBottom: 24, textAlign: 'center' }}>
-              <span className="stat-tile-label">{item.status ?? 'Scheduled'}</span>
-              <div className="stat-tile-value" style={{ fontSize: 44, margin: '10px 0' }}>
-                {item.home_score ?? '–'} : {item.away_score ?? '–'}
-              </div>
+            <Panel className="match-detail-score">
+              <span className="stat-tile-label">{item.status_label ?? item.status ?? 'Scheduled'}</span>
+              <MatchTeams match={item} />
               <span className="muted">{formatDate(item.kickoff_at, true)}</span>
             </Panel>
 
@@ -802,14 +794,7 @@ export function MatchPage() {
                 <DataState
                   loading={h2h.loading}
                   error={h2h.error}
-                  data={extractList<{
-                    id: number;
-                    home_team?: string;
-                    away_team?: string;
-                    home_score?: number;
-                    away_score?: number;
-                    kickoff_at?: string;
-                  }>(h2h.data)}
+                  data={h2h.data?.matches ?? []}
                   onRetry={h2h.reload}
                   empty={{ title: 'No previous meetings' }}
                 >
@@ -819,11 +804,9 @@ export function MatchPage() {
                         key={p.id}
                         title={`${labelOf(p.home_team) || 'TBC'} v ${labelOf(p.away_team) || 'TBC'}`}
                         meta={formatDate(p.kickoff_at)}
-                        right={
-                          <Badge tone="green">
-                            {p.home_score ?? 0} – {p.away_score ?? 0}
-                          </Badge>
-                        }
+                        right={p.home_score != null && p.away_score != null
+                          ? <Badge tone="green">{p.home_score} – {p.away_score}</Badge>
+                          : null}
                       />
                     ))
                   }
@@ -833,7 +816,7 @@ export function MatchPage() {
           </>
         )}
       </DataState>
-    </>
+    </div>
   );
 }
 
@@ -844,13 +827,19 @@ export function MatchPage() {
 export function SupportPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<number>();
+  const [page, setPage] = useState(1);
+  const tickets = useApi<{ data: { id: number; subject: string; message: string; status: string; created_at: string; updated_at: string }[]; last_page: number }>(
+    '/support/tickets', [page], { page },
+  );
 
   const submit = useMutation(async () => {
-    await api.post('/support/tickets', { subject: subject.trim(), message: message.trim() });
+    const ticket = await api.post<{ id: number }>('/support/tickets', { subject: subject.trim(), message: message.trim() });
     setSubject('');
     setMessage('');
-    setSent(true);
+    setSent(ticket.id);
+    if (page === 1) tickets.reload();
+    else setPage(1);
   });
 
   return (
@@ -866,7 +855,7 @@ export function SupportPage() {
       />
 
       {submit.error && <Alert>{submit.error}</Alert>}
-      {sent && <Alert kind="success">Ticket submitted — we&apos;ll be in touch.</Alert>}
+      {sent && <Alert kind="success">Ticket #{sent} submitted. You can follow its status below.</Alert>}
 
       <Panel style={{ maxWidth: 620 }}>
         <TextField
@@ -874,12 +863,14 @@ export function SupportPage() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="What do you need help with?"
+          maxLength={160}
         />
         <label className="field">
           <span className="field-label">Message</span>
           <textarea
             className="field-input"
             rows={6}
+            maxLength={5000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Describe the issue…"
@@ -895,6 +886,32 @@ export function SupportPage() {
           {submit.pending ? 'Sending…' : 'Submit ticket'}
         </button>
       </Panel>
+      <Section title="My support tickets">
+        <Panel className="panel-flush">
+          <DataState loading={tickets.loading} error={tickets.error} data={tickets.data?.data ?? []} onRetry={tickets.reload}
+            empty={{ title: 'No tickets yet', body: 'Requests submitted on your account appear here.' }}>
+            {(items) => items.map((ticket) => (
+              <details key={ticket.id} className="support-ticket">
+                <summary>
+                  <span><strong>{ticket.subject}</strong><small>#{ticket.id} · {formatDate(ticket.created_at, true)}</small></span>
+                  <Badge tone={ticket.status === 'resolved' ? 'green' : ticket.status === 'in_progress' ? 'gold' : undefined}>
+                    {{ open: 'Open', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed' }[ticket.status] ?? ticket.status}
+                  </Badge>
+                </summary>
+                <p>{ticket.message}</p>
+                <small>Updated {formatDate(ticket.updated_at, true)}</small>
+              </details>
+            ))}
+          </DataState>
+        </Panel>
+        {(tickets.data?.last_page ?? 1) > 1 && (
+          <nav aria-label="Support ticket pages" className="inline">
+            <button type="button" className="button button-outline button-sm" disabled={page <= 1 || tickets.loading} onClick={() => setPage(page - 1)}>Previous</button>
+            <span>Page {page} of {tickets.data?.last_page}</span>
+            <button type="button" className="button button-outline button-sm" disabled={page >= (tickets.data?.last_page ?? 1) || tickets.loading} onClick={() => setPage(page + 1)}>Next</button>
+          </nav>
+        )}
+      </Section>
     </>
   );
 }

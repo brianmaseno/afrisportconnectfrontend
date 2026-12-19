@@ -16,8 +16,10 @@ type AuthState = {
   booting: boolean;
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<LoginResult>;
+  loginGoogle: (credential: string) => Promise<LoginResult>;
+  beginGoogleSignup: (credential: string) => Promise<LoginResult & { email?: string; name?: string }>;
   verifyMfa: (mfaToken: string, code: string) => Promise<LoginResult>;
-  register: (payload: Record<string, unknown>) => Promise<LoginResult>;
+  register: (payload: Record<string, unknown>, googleCredential?: string) => Promise<LoginResult>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   /** Replace the cached user after a profile update. */
@@ -101,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyMfa = useCallback(async (mfaToken: string, code: string) => {
     const data = await api.post<LoginResult>(
       '/auth/mfa/verify-login',
-      { code },
+      { otp_code: code },
       // The challenge token from /auth/login authorises this one call.
       { token: mfaToken },
     );
@@ -111,8 +113,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data;
   }, []);
 
-  const register = useCallback(async (payload: Record<string, unknown>) => {
-    const data = await api.post<LoginResult>('/auth/register', payload, { anonymous: true });
+  const loginGoogle = useCallback(async (credential: string) => {
+    const data = await api.post<LoginResult>('/auth/social/google', { id_token: credential }, { anonymous: true });
+    if (data?.token && data.user) {
+      setToken(data.token);
+      setUserState(data.user);
+    }
+    return data;
+  }, []);
+
+  const beginGoogleSignup = useCallback(async (credential: string) => {
+    const data = await api.post<LoginResult & { email?: string; name?: string }>(
+      '/auth/register/google/verify', { id_token: credential }, { anonymous: true },
+    );
+    if (data?.token && data.user) {
+      setToken(data.token);
+      setUserState(data.user);
+    }
+    return data;
+  }, []);
+
+  const register = useCallback(async (payload: Record<string, unknown>, googleCredential?: string) => {
+    const data = await api.post<LoginResult>(
+      googleCredential ? '/auth/register/google' : '/auth/register',
+      googleCredential ? { ...payload, id_token: googleCredential } : payload,
+      { anonymous: true },
+    );
     if (data?.token) setToken(data.token);
     const next = data?.user ?? unwrapUser(data);
     if (next) setUserState(next);
@@ -134,13 +160,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       booting,
       isAuthenticated: Boolean(user),
       login,
+      loginGoogle,
+      beginGoogleSignup,
       verifyMfa,
       register,
       logout,
       refresh,
       setUser: setUserState,
     }),
-    [user, booting, login, verifyMfa, register, logout, refresh],
+    [user, booting, login, loginGoogle, beginGoogleSignup, verifyMfa, register, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

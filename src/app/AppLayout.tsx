@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useApi } from '../lib/useApi';
 import { brand } from '../lib/media';
 import { mediaUrl } from '../lib/api';
 import { initials } from '../lib/format';
-import { appNav } from './nav';
+import { appNav, appPrimaryNav, type AppNavItem } from './nav';
 import './app.css';
+
+const routesBySpecificity = [...appPrimaryNav, ...appNav.flatMap((group) => group.items)]
+  .sort((first, second) => second.to.length - first.to.length);
 
 /** Blocks the authenticated area until a session is confirmed. */
 export function RequireAuth() {
@@ -35,6 +38,15 @@ function AppLayout() {
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navSearch, setNavSearch] = useState('');
+  const drawer = useRef<HTMLElement>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  const drawerTrigger = useRef<HTMLButtonElement>(null);
+  const activeItem = routesBySpecificity.find((item) =>
+    pathname === item.to || (!item.end && pathname.startsWith(`${item.to}/`)),
+  );
+  const activeGroup = appNav.find((group) => group.items.some((item) => item === activeItem))?.label;
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   // Unread badge on the Notifications item.
   const unread = useApi<{ count?: number; unread?: number }>('/notifications/unread-count');
@@ -43,74 +55,135 @@ function AppLayout() {
   useEffect(() => {
     setNavOpen(false);
     setMenuOpen(false);
+    setNavSearch('');
     // Without this a route change keeps the previous scroll offset, so pages
     // opened from part-way down a long list start in the middle or at the end.
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = navOpen ? 'hidden' : '';
+    if (activeGroup) setOpenGroups((groups) => ({ ...groups, [activeGroup]: true }));
+  }, [activeGroup]);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const desktop = window.matchMedia('(min-width: 1001px)');
+    document.body.style.overflow = 'hidden';
+    drawerClose.current?.focus();
+
+    const closeAtDesktop = () => {
+      if (desktop.matches) setNavOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setNavOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(drawer.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled])',
+      ) ?? []).filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    desktop.addEventListener('change', closeAtDesktop);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener('change', closeAtDesktop);
+      window.removeEventListener('keydown', onKeyDown);
+      if (!desktop.matches) drawerTrigger.current?.focus();
     };
   }, [navOpen]);
 
   const avatar = mediaUrl(user?.avatar);
+  const search = navSearch.trim().toLowerCase();
+  const searchResults = search
+    ? [...appPrimaryNav, ...appNav.flatMap((group) => group.items)]
+        .filter((item) => item.label.toLowerCase().includes(search))
+    : [];
+
+  const renderNavItem = (item: AppNavItem) => {
+    const isActive = item.to === activeItem?.to;
+    return (
+      <Link key={item.to} to={item.to} onClick={() => setNavOpen(false)}
+        className={`app-nav-link${isActive ? ' active' : ''}`} aria-current={isActive ? 'page' : undefined}>
+        <span className="app-nav-icon" aria-hidden="true">{item.icon}</span>
+        <span>{item.label}</span>
+        {item.to === '/app/notifications' && unreadCount > 0 && (
+          <span className="app-nav-badge" aria-label={`${unreadCount} unread notifications`}>
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
+      </Link>
+    );
+  };
 
   return (
     <div className="app">
       {/* ---------- Sidebar ---------- */}
-      <aside className={`app-side${navOpen ? ' open' : ''}`}>
-        <Link className="app-side-brand" to="/app" onClick={() => setNavOpen(false)}>
-          <img src={brand.mark} alt="" width={34} height={34} />
-          <span>
-            Afrisport Connect<span className="brand-dot">.</span>
-          </span>
-        </Link>
+      <aside ref={drawer} id="app-sidebar" className={`app-side${navOpen ? ' open' : ''}`}
+        role={navOpen ? 'dialog' : undefined} aria-modal={navOpen || undefined}
+        aria-label={navOpen ? 'App navigation' : undefined}>
+        <div className="app-side-header">
+          <Link className="app-side-brand" to="/app" onClick={() => setNavOpen(false)}>
+            <img src={brand.mark} alt="" width={36} height={36} />
+            <span>Afrisport Connect<span className="brand-dot">.</span></span>
+          </Link>
+          <button ref={drawerClose} className="app-side-close" type="button" aria-label="Close navigation"
+            onClick={() => setNavOpen(false)}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
 
-        {/* Collapsible groups — 40 links in one list meant scrolling to reach
-            anything below "Identity". Only the group you are in stays open. */}
-        <nav className="app-nav" aria-label="Account">
-          {appNav.map((group) => {
-            const holdsActive = group.items.some((item) =>
-              item.end ? pathname === item.to : pathname.startsWith(item.to),
-            );
+        <label className="app-nav-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" strokeLinecap="round" />
+          </svg>
+          <input type="search" aria-label="Find a page" placeholder="Find a page" value={navSearch}
+            onChange={(event) => setNavSearch(event.target.value)} />
+        </label>
 
-            return (
-              <details key={group.label} className="app-nav-group" open={holdsActive}>
-                <summary>
-                  <span>{group.label}</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="app-nav-chev">
-                    <path
-                      d="M6 9l6 6 6-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </summary>
-
-                {group.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) => (isActive ? 'app-nav-link active' : 'app-nav-link')}
-                  >
-                    <span className="app-nav-icon" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    {item.label}
-                    {item.to === '/app/notifications' && unreadCount > 0 && (
-                      <span className="app-nav-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
-                    )}
-                  </NavLink>
-                ))}
-              </details>
-            );
-          })}
+        <nav className="app-nav" aria-label="App pages">
+          {search ? (
+            searchResults.length > 0 ? searchResults.map(renderNavItem) : (
+              <p className="app-nav-empty" role="status">No pages match your search.</p>
+            )
+          ) : (
+            <>
+              <div className="app-nav-primary">{appPrimaryNav.map(renderNavItem)}</div>
+              <div className="app-nav-sections">
+                {appNav.map((group, index) => {
+                  const groupId = `app-nav-group-${index}`;
+                  const isOpen = openGroups[group.label] ?? group.label === activeGroup;
+                  return (
+                    <div key={group.label} className="app-nav-group">
+                      <button type="button" className="app-nav-disclosure" aria-expanded={isOpen} aria-controls={groupId}
+                        onClick={() => setOpenGroups((groups) => ({ ...groups, [group.label]: !isOpen }))}>
+                        <span className="app-nav-icon" aria-hidden="true">{group.icon}</span>
+                        <span>{group.label}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" className="app-nav-chev">
+                          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+                      <div className="app-nav-group-items" id={groupId} hidden={!isOpen}>
+                        {group.items.map(renderNavItem)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </nav>
 
         <div className="app-side-foot">
@@ -124,21 +197,23 @@ function AppLayout() {
       </aside>
 
       {navOpen && (
-        <button
+        <div
           className="app-scrim"
-          aria-label="Close navigation"
+          aria-hidden="true"
           onClick={() => setNavOpen(false)}
         />
       )}
 
       {/* ---------- Main ---------- */}
-      <div className="app-main">
+      <div className="app-main" inert={navOpen}>
         <header className="app-top">
           <button
+            ref={drawerTrigger}
             className="app-burger"
             type="button"
             aria-label="Open navigation"
             aria-expanded={navOpen}
+            aria-controls="app-sidebar"
             onClick={() => setNavOpen(true)}
           >
             <span />

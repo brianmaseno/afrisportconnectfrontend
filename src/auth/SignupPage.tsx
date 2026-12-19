@@ -1,15 +1,18 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthShell } from './AuthShell';
+import { GoogleButton } from './GoogleButton';
+import { CountryPicker } from './CountryPicker';
+import { MfaSignIn } from './MfaSignIn';
 import { TextField, SelectField, Alert } from '../components/Field';
 import { PasswordField, passwordProblem } from '../components/PasswordField';
 import { useAuth } from '../lib/auth';
 import { useApi, useMutation } from '../lib/useApi';
-import { api, extractList, mediaUrl } from '../lib/api';
+import { ApiError, api, extractList, mediaUrl } from '../lib/api';
 import { goToCheckout } from '../lib/payments';
 import { formatMembershipUsd } from '../lib/format';
 import { media } from '../lib/media';
-import type { Club, Country, MembershipCategory, MembershipTier } from '../lib/types';
+import type { Club, Country, LoginResult, MembershipCategory, MembershipTier } from '../lib/types';
 
 type Competition = {
   id: number;
@@ -34,7 +37,7 @@ function tierCategory(t: MembershipTier): MembershipCategory {
 }
 
 export function SignupPage() {
-  const { register } = useAuth();
+  const { register, beginGoogleSignup } = useAuth();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(0);
@@ -44,6 +47,7 @@ export function SignupPage() {
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [googleCredential, setGoogleCredential] = useState<string>();
 
   /* Step 2 */
   const [countryId, setCountryId] = useState('');
@@ -64,6 +68,28 @@ export function SignupPage() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [googleEmail, setGoogleEmail] = useState('');
+  const [mfa, setMfa] = useState<{ token: string; channel?: string }>();
+
+  function finishExistingAccount(result: LoginResult) {
+    if (result.requires_mfa && result.mfa_token) {
+      setMfa({ token: result.mfa_token, channel: result.channel });
+      return true;
+    }
+    if (result.token && result.user) {
+      navigate('/app', { replace: true });
+      return true;
+    }
+    return false;
+  }
+
+  const verifyGoogle = useMutation(async (credential: string) => {
+    const profile = await beginGoogleSignup(credential);
+    if (finishExistingAccount(profile) || !profile.email) return;
+    setGoogleEmail(profile.email);
+    if (profile.name) setName((current) => current || profile.name || '');
+    setGoogleCredential(credential);
+  });
 
   const countries = useApi<Country[]>('/countries');
   const tiers = useApi<MembershipTier[]>('/membership/tiers');
@@ -102,6 +128,8 @@ export function SignupPage() {
   const visibleTeams = teamSearch
     ? teamList.filter((t) => t.name.toLowerCase().includes(teamSearch.toLowerCase()))
     : teamList;
+  const featuredTeam = teamList.find((team) => team.id === teamId)
+    ?? clubList.find((club) => String(club.id) === clubId);
 
   // A competition is picked but the backend has no teams for it yet.
   const noTeams = Boolean(competitionId) && !teams.loading && teamList.length === 0;
@@ -125,11 +153,9 @@ export function SignupPage() {
       if (!preferredClubId) throw new Error('We could not link that team to a club hub.');
     }
 
-    return register({
+    const payload = {
       name: name.trim(),
-      email: identity.trim(),
-      password,
-      password_confirmation: confirm,
+      ...(!googleCredential ? { email: identity.trim(), password, password_confirmation: confirm } : {}),
       country_id: Number(countryId),
       preferred_club_id: preferredClubId,
       ...(regionId ? { region_id: Number(regionId) } : null),
@@ -139,13 +165,25 @@ export function SignupPage() {
       ...(referral.trim() ? { referral_code: referral.trim().toUpperCase() } : null),
       accept_terms: true,
       accept_privacy: true,
-    });
+    };
+    try {
+      return await register(payload, googleCredential);
+    } catch (error) {
+      if (googleCredential && error instanceof ApiError && error.status === 401) {
+        setGoogleCredential(undefined);
+        setGoogleEmail('');
+        setLocalError(error.message);
+        setStep(0);
+      }
+      throw error;
+    }
   });
 
   /* ---- validation ---- */
   function validateStep(current: number): string | null {
     if (current === 0) {
       if (!name.trim()) return 'Please enter your full name.';
+      if (googleCredential) return null;
       if (!identity.trim()) return 'Please enter your email address.';
       if (!/^\S+@\S+\.\S+$/.test(identity.trim()))
         return 'That email address does not look right.';
@@ -196,6 +234,7 @@ export function SignupPage() {
 
     const result = await createAccount.run();
     if (!result) return;
+    if (result.requires_mfa && finishExistingAccount(result)) return;
 
     // A paid tier leaves the account on Free until payment clears, and the API
     // returns a Paystack session. Hand off to it; if anything is missing the
@@ -206,7 +245,11 @@ export function SignupPage() {
     navigate('/app', { replace: true });
   }
 
-  const error = localError ?? createAccount.error;
+  const error = localError ?? (step === 0 ? verifyGoogle.error : step === 3 ? createAccount.error : null);
+
+  if (mfa) {
+    return <MfaSignIn {...mfa} onBack={() => setMfa(undefined)} onSuccess={() => navigate('/app', { replace: true })} />;
+  }
 
   return (
     <AuthShell
@@ -235,7 +278,22 @@ export function SignupPage() {
 
       {/* ---------------- Step 1 — details ---------------- */}
       {step === 0 && (
-        <form onSubmit={goNext} noValidate>
+        <>
+          {googleCredential ? (
+            <div className="google-auth">
+              <p>Continuing with <strong>{googleEmail}</strong></p>
+              <button type="button" className="button button-outline" onClick={() => setGoogleCredential(undefined)}>Use email instead</button>
+            </div>
+          ) : (
+            <>
+              <GoogleButton mode="signup_with" disabled={verifyGoogle.pending} onCredential={(credential) => {
+                setLocalError(null);
+                void verifyGoogle.run(credential);
+              }} />
+              <div className="auth-divider">or use email</div>
+            </>
+          )}
+          <form onSubmit={goNext} noValidate>
           <TextField
             label="Full name"
             value={name}
@@ -246,6 +304,7 @@ export function SignupPage() {
             autoFocus
           />
 
+          {!googleCredential && <>
           <TextField
             label="Email address"
             type="email"
@@ -272,35 +331,28 @@ export function SignupPage() {
             error={confirm && confirm !== password ? 'Passwords do not match.' : undefined}
             required
           />
+          </>}
 
-          <button className="button button-green auth-submit" type="submit">
+          <button className="button button-green auth-submit" type="submit" disabled={verifyGoogle.pending}>
             Continue <span aria-hidden="true">→</span>
           </button>
-        </form>
+          </form>
+        </>
       )}
 
       {/* ---------------- Step 2 — location ---------------- */}
       {step === 1 && (
         <form onSubmit={goNext} noValidate>
-          <SelectField
-            label="Country"
+          <CountryPicker
+            countries={countryList}
             value={countryId}
-            onChange={(e) => {
-              setCountryId(e.target.value);
+            loading={countries.loading}
+            onChange={(id) => {
+              setCountryId(id);
               setRegionId('');
               setCityId('');
             }}
-            disabled={countries.loading}
-            required
-          >
-            <option value="">{countries.loading ? 'Loading…' : 'Select your country'}</option>
-            {countryList.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.flag_emoji ? `${c.flag_emoji}  ` : ''}
-                {c.name}
-              </option>
-            ))}
-          </SelectField>
+          />
 
           {regions.length > 0 && (
             <div className="field-row">
@@ -488,6 +540,18 @@ export function SignupPage() {
       {/* ---------------- Step 4 — competition then team ---------------- */}
       {step === 3 && (
         <form onSubmit={onSubmit} noValidate>
+          <div aria-live="polite">
+            {featuredTeam && (
+              <div className="team-feature" key={featuredTeam.id}>
+                <span className="team-crest">
+                  {mediaUrl(featuredTeam.logo)
+                    ? <img src={mediaUrl(featuredTeam.logo)!} alt="" />
+                    : featuredTeam.name.slice(0, 3).toUpperCase()}
+                </span>
+                <div><span className="field-label">Your selected club</span><strong>{featuredTeam.name}</strong></div>
+              </div>
+            )}
+          </div>
           <SelectField
             label="Competition"
             value={competitionId}

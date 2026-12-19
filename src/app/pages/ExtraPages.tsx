@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../../lib/auth';
 import { useApi, useMutation } from '../../lib/useApi';
-import { api, extractList, mediaUrl } from '../../lib/api';
-import { formatDate, formatMoney, formatNumber } from '../../lib/format';
-import { Alert, TextField } from '../../components/Field';
+import { ApiError, api, extractList, mediaUrl } from '../../lib/api';
+import { goToCheckout, type PaystackInit } from '../../lib/payments';
+import { formatDate, formatMoney } from '../../lib/format';
+import { Alert } from '../../components/Field';
 import { Badge, DataState, PageHeader, Panel, Row, Section, Stat } from '../ui';
 import type { EventItem } from '../../lib/types';
 
@@ -18,12 +18,24 @@ export function EventPage() {
   const gallery = useApi<unknown>(`/events/${slug}/gallery`, [slug]);
 
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmedSlug, setConfirmedSlug] = useState<string>();
+  const [categoryId, setCategoryId] = useState('');
+  useEffect(() => {
+    setCategoryId('');
+    setNotice(null);
+  }, [slug]);
   const photoRef = useRef<HTMLInputElement | null>(null);
   const coverRef = useRef<HTMLInputElement | null>(null);
 
   const rsvp = useMutation(async () => {
-    await api.post(`/events/${slug}/rsvp`);
-    setNotice('You are on the list for this event.');
+    const result = await api.post<{ ticket?: { id: number }; requires_payment?: boolean; payment?: PaystackInit }>(
+      `/events/${slug}/rsvp`, { category_id: categoryId ? Number(categoryId) : undefined },
+    );
+    if (result?.ticket) {
+      setConfirmedSlug(slug);
+    } else if (!result?.requires_payment || !goToCheckout(result.payment)) {
+      throw new ApiError('Ticket checkout is unavailable.');
+    }
   });
 
   const uploadPhoto = useMutation(async (file: File) => {
@@ -43,6 +55,10 @@ export function EventPage() {
   });
 
   const e = event.data;
+  const confirmed = confirmedSlug === slug || (e?.slug === slug && e.rsvp_confirmed);
+  const categories = e?.categories ?? [];
+  const selectedCategory = categories.find((category) => String(category.id) === categoryId);
+  const paid = Number(selectedCategory?.price ?? e?.ticket_price ?? 0) > 0;
   const photos = extractList<{ id: number; url?: string; path?: string; caption?: string }>(
     gallery.data,
   );
@@ -55,14 +71,14 @@ export function EventPage() {
         subtitle={[e?.location, formatDate(e?.starts_at, true)].filter(Boolean).join(' · ')}
         actions={
           <>
-            <button
+            {confirmed ? <Badge tone="green">RSVP confirmed</Badge> : <button
               className="button button-green button-sm"
               type="button"
-              disabled={rsvp.pending}
+              disabled={rsvp.pending || event.loading || e?.slug !== slug || e?.sold_out || (categories.length > 0 && !selectedCategory)}
               onClick={() => void rsvp.run()}
             >
-              {rsvp.pending ? 'Saving…' : 'RSVP'}
-            </button>
+              {rsvp.pending ? 'Saving…' : e?.sold_out ? 'Sold out' : paid ? 'Get ticket' : 'RSVP'}
+            </button>}
             <Link className="button button-outline button-sm" to="/app/events">
               All events
             </Link>
@@ -71,7 +87,21 @@ export function EventPage() {
       />
 
       {error && <Alert>{error}</Alert>}
+      {confirmed && <Alert kind="success">You are on the list for this event. <Link to="/app/wallet">View your tickets in Wallet</Link></Alert>}
       {notice && <Alert kind="success">{notice}</Alert>}
+      {!confirmed && categories.length > 0 && (
+        <label className="field">
+          <span className="field-label">Ticket category</span>
+          <select className="field-select" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+            <option value="">Select a ticket category</option>
+            {categories.filter((category) => category.is_active !== false).map((category) => (
+              <option key={category.id} value={category.id} disabled={category.sold_out}>
+                {category.name}{category.sold_out ? ' · Sold out' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <DataState
         loading={event.loading}
@@ -117,7 +147,7 @@ export function EventPage() {
             <input
               ref={photoRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               hidden
               onChange={(ev) => {
                 const f = ev.target.files?.[0];
@@ -127,7 +157,7 @@ export function EventPage() {
             <input
               ref={coverRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               hidden
               onChange={(ev) => {
                 const f = ev.target.files?.[0];
@@ -251,288 +281,6 @@ export function InstitutionsPage() {
           </Panel>
         </Section>
       )}
-    </>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Verify — passport / ticket check                                            */
-/* -------------------------------------------------------------------------- */
-
-export function VerifyPage() {
-  const [code, setCode] = useState('');
-  const [ticketCode, setTicketCode] = useState('');
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
-  const [ticketResult, setTicketResult] = useState<Record<string, unknown> | null>(null);
-
-  const verify = useMutation(async () => {
-    const res = await api.get<Record<string, unknown>>('/trust/verify', {
-      query: { code: code.trim() },
-    });
-    setResult(res ?? {});
-    return res;
-  });
-
-  const scan = useMutation(async () => {
-    const res = await api.post<Record<string, unknown>>('/tickets/scan', {
-      code: ticketCode.trim(),
-    });
-    setTicketResult(res ?? {});
-    return res;
-  });
-
-  return (
-    <>
-      <PageHeader
-        title="Verify"
-        subtitle="Check a Fan Passport number or scan a ticket reference at the gate."
-      />
-
-      <div className="grid-2">
-        <Section title="Verify a Fan Passport">
-          <Panel>
-            {verify.error && <Alert>{verify.error}</Alert>}
-            <TextField
-              label="Member number"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="CCA-KE-000000"
-            />
-            <button
-              className="button button-green button-sm"
-              type="button"
-              disabled={verify.pending || !code.trim()}
-              onClick={() => void verify.run()}
-            >
-              {verify.pending ? 'Checking…' : 'Verify'}
-            </button>
-
-            {result && (
-              <div className="stack" style={{ marginTop: 16 }}>
-                {Object.entries(result)
-                  .filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v))
-                  .map(([k, v]) => (
-                    <Row
-                      key={k}
-                      title={k.replace(/_/g, ' ')}
-                      right={
-                        typeof v === 'boolean' ? (
-                          <Badge tone={v ? 'green' : 'red'}>{v ? 'Yes' : 'No'}</Badge>
-                        ) : (
-                          <span>{String(v)}</span>
-                        )
-                      }
-                    />
-                  ))}
-              </div>
-            )}
-          </Panel>
-        </Section>
-
-        <Section title="Scan a ticket">
-          <Panel>
-            {scan.error && <Alert>{scan.error}</Alert>}
-            <TextField
-              label="Ticket reference"
-              value={ticketCode}
-              onChange={(e) => setTicketCode(e.target.value.toUpperCase())}
-              placeholder="TKT-000000"
-            />
-            <button
-              className="button button-green button-sm"
-              type="button"
-              disabled={scan.pending || !ticketCode.trim()}
-              onClick={() => void scan.run()}
-            >
-              {scan.pending ? 'Checking…' : 'Scan ticket'}
-            </button>
-
-            {ticketResult && (
-              <Alert kind="success">
-                {String(ticketResult.message ?? 'Ticket is valid.')}
-              </Alert>
-            )}
-          </Panel>
-        </Section>
-      </div>
-    </>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Sponsor / campaign dashboard                                                */
-/* -------------------------------------------------------------------------- */
-
-type Campaign = {
-  id: number;
-  name?: string;
-  title?: string;
-  status?: string;
-  budget?: string | number;
-  impressions?: number;
-  clicks?: number;
-  starts_at?: string | null;
-  ends_at?: string | null;
-};
-
-export function SponsorPage() {
-  const { user } = useAuth();
-
-  // /dashboard and /analytics/dashboard are role-gated; for a plain fan the API
-  // answers with a redirect to the admin login, which surfaces as an opaque
-  // CORS failure. Only call them when the account actually has the role.
-  const privileged = (user?.roles ?? []).some((r) =>
-    ['sponsor', 'admin', 'super_admin', 'business'].includes(r),
-  );
-
-  const dashboard = useApi<Record<string, unknown>>(privileged ? '/dashboard' : null);
-  const analytics = useApi<Record<string, unknown>>(privileged ? '/analytics/dashboard' : null);
-  const campaigns = useApi<unknown>('/campaigns');
-
-  const [name, setName] = useState('');
-  const [budget, setBudget] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const list = extractList<Campaign>(campaigns.data);
-
-  const create = useMutation(async () => {
-    await api.post('/campaigns', { name: name.trim(), budget: Number(budget) || 0 });
-    setName('');
-    setBudget('');
-    setNotice('Campaign created.');
-    campaigns.reload();
-  });
-
-  const pause = useMutation(async (id: number, status: string) => {
-    await api.put(`/campaigns/${id}`, { status });
-    campaigns.reload();
-  });
-
-  const feedback = useMutation(async (id: number) => {
-    await api.post(`/campaigns/${id}/feedback`, { sentiment: 'positive' });
-    setNotice('Feedback recorded.');
-  });
-
-  const stats = { ...(dashboard.data ?? {}), ...(analytics.data ?? {}) };
-  const numericStats = Object.entries(stats).filter(([, v]) => typeof v === 'number') as [
-    string,
-    number,
-  ][];
-
-  return (
-    <>
-      <PageHeader
-        title="Sponsor dashboard"
-        subtitle="Campaign performance and reach across the Afrisport Connect community."
-      />
-
-      {(create.error || pause.error || feedback.error) && (
-        <Alert>{create.error ?? pause.error ?? feedback.error}</Alert>
-      )}
-      {notice && <Alert kind="success">{notice}</Alert>}
-
-      {!privileged && (
-        <Alert kind="info">
-          Campaign analytics need a sponsor or business role on your account. Ask an
-          administrator to grant access — the campaign list below still works.
-        </Alert>
-      )}
-
-      {numericStats.length > 0 && (
-        <div className="grid-4" style={{ marginBottom: 30 }}>
-          {numericStats.slice(0, 8).map(([k, v]) => (
-            <Stat key={k} label={k.replace(/_/g, ' ')} value={formatNumber(v)} />
-          ))}
-        </div>
-      )}
-
-      <Section title="Create a campaign">
-        <Panel>
-          <div className="inline">
-            <input
-              className="field-input"
-              style={{ maxWidth: 280 }}
-              placeholder="Campaign name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-label="Campaign name"
-            />
-            <input
-              className="field-input"
-              style={{ maxWidth: 160 }}
-              type="number"
-              placeholder="Budget"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              aria-label="Budget"
-            />
-            <button
-              className="button button-green button-sm"
-              type="button"
-              disabled={create.pending || !name.trim()}
-              onClick={() => void create.run()}
-            >
-              {create.pending ? 'Creating…' : 'Create campaign'}
-            </button>
-          </div>
-        </Panel>
-      </Section>
-
-      <Section title="Campaigns">
-        <Panel className="panel-flush">
-          <DataState
-            loading={campaigns.loading}
-            error={campaigns.error}
-            data={list}
-            onRetry={campaigns.reload}
-            empty={{
-              title: 'No campaigns',
-              body: 'Create a campaign above, or ask an admin to grant sponsor access.',
-            }}
-          >
-            {(items) =>
-              items.map((c) => (
-                <Row
-                  key={c.id}
-                  title={c.name ?? c.title ?? `Campaign ${c.id}`}
-                  meta={[
-                    c.budget !== undefined ? formatMoney(c.budget) : null,
-                    c.impressions !== undefined ? `${formatNumber(c.impressions)} impressions` : null,
-                    c.clicks !== undefined ? `${formatNumber(c.clicks)} clicks` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  right={
-                    <>
-                      <Badge tone={c.status === 'active' ? 'green' : 'neutral'}>
-                        {c.status ?? 'draft'}
-                      </Badge>
-                      <button
-                        className="button button-outline button-sm"
-                        type="button"
-                        disabled={pause.pending}
-                        onClick={() =>
-                          void pause.run(c.id, c.status === 'active' ? 'paused' : 'active')
-                        }
-                      >
-                        {c.status === 'active' ? 'Pause' : 'Activate'}
-                      </button>
-                      <button
-                        className="button button-outline button-sm"
-                        type="button"
-                        disabled={feedback.pending}
-                        onClick={() => void feedback.run(c.id)}
-                      >
-                        Feedback
-                      </button>
-                    </>
-                  }
-                />
-              ))
-            }
-          </DataState>
-        </Panel>
-      </Section>
     </>
   );
 }

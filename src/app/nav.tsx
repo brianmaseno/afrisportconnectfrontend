@@ -25,6 +25,7 @@ const I = {
   wallet: icon('M3 7.5A1.5 1.5 0 014.5 6h13A1.5 1.5 0 0119 7.5V9h1.5A1.5 1.5 0 0122 10.5v6a1.5 1.5 0 01-1.5 1.5h-16A1.5 1.5 0 013 16.5v-9zM17 13.5h2'),
   calendar: icon('M4 6h16a1 1 0 011 1v13a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zm4-3v5m8-5v5M3 11h18'),
   pin: icon('M12 21s-7-4.9-7-10a7 7 0 1114 0c0 5.1-7 10-7 10zm0-12.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z'),
+  bed: icon('M3 5v15m18-7v7M3 17h18M3 9h5v4H3m5 0V9h9a4 4 0 0 1 4 4v4'),
   book: icon('M3 7l9-4 9 4-9 4-9-4zm3 5.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 8v6'),
   bag: icon('M5 8h14l-1.2 11.1a1 1 0 01-1 .9H7.2a1 1 0 01-1-.9L5 8zm3.5 0V6a3.5 3.5 0 017 0v2'),
   bell: icon('M12 3a6 6 0 00-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 00-6-6zM9.5 19a2.5 2.5 0 005 0'),
@@ -50,30 +51,38 @@ const I = {
  * (5 primary tabs + 14 destinations across zones), extended to cover the
  * rest of the mobile app's feature modules.
  */
-export const appNav: { label: string; items: AppNavItem[] }[] = [
+export const appPrimaryNav: AppNavItem[] = [
+  { to: '/app', label: 'Home', end: true, icon: I.home },
+  { to: '/app/matches', label: 'Match Centre', icon: I.ball },
+  { to: '/app/standings', label: 'League Tables', icon: I.grid },
+  { to: '/app/clubs', label: 'Clubs', icon: I.shield },
+  { to: '/app/events', label: 'Events', icon: I.calendar },
+  { to: '/app/passport', label: 'Fan Passport', icon: I.card },
+  { to: '/app/notifications', label: 'Notifications', icon: I.bell },
+];
+
+export const appNav: { label: string; icon: ReactNode; items: AppNavItem[] }[] = [
   {
-    label: 'Main',
+    label: 'Discover',
+    icon: I.search,
     items: [
-      { to: '/app', label: 'Home', end: true, icon: I.home },
-      { to: '/app/matches', label: 'Match centre', icon: I.ball },
-      { to: '/app/standings', label: 'Standings', icon: I.grid },
-      { to: '/app/discover', label: 'Discover', icon: I.search },
+      { to: '/app/discover', label: 'Explore Afrisport', icon: I.search },
       { to: '/app/assistant', label: 'Assistant', icon: I.chat },
     ],
   },
   {
     label: 'Football',
+    icon: I.ball,
     items: [
-      { to: '/app/clubs', label: 'Clubs', icon: I.shield },
       { to: '/app/news', label: 'News', icon: I.news },
       { to: '/app/tv', label: 'Afrisport TV', icon: I.play },
       { to: '/app/playzone', label: 'Play zone', icon: I.dice },
     ],
   },
   {
-    label: 'Identity',
+    label: 'Membership & rewards',
+    icon: I.card,
     items: [
-      { to: '/app/passport', label: 'Fan Passport', icon: I.card },
       { to: '/app/membership', label: 'Membership', icon: I.star },
       { to: '/app/wallet', label: 'Wallet & rewards', icon: I.wallet },
       { to: '/app/impact', label: 'Impact', icon: I.chart },
@@ -84,13 +93,14 @@ export const appNav: { label: string; items: AppNavItem[] }[] = [
   },
   {
     label: 'Community',
+    icon: I.people,
     items: [
       { to: '/app/community', label: 'Community', icon: I.people },
       { to: '/app/feed', label: 'Feed', icon: I.chat },
       { to: '/app/chapters', label: 'Chapters', icon: I.pin },
+      { to: '/app/hospitality', label: 'Hospitality', icon: I.bed },
       { to: '/app/tourism', label: 'Tourism', icon: I.pin },
       { to: '/app/tourism/bookings', label: 'Tourism bookings', icon: I.receipt },
-      { to: '/app/events', label: 'Events', icon: I.calendar },
       { to: '/app/network', label: 'Network', icon: I.network },
       { to: '/app/creators', label: 'Creators', icon: I.spark },
       { to: '/app/creators/studio', label: 'Creator studio', icon: I.news },
@@ -98,6 +108,7 @@ export const appNav: { label: string; items: AppNavItem[] }[] = [
   },
   {
     label: 'Opportunity',
+    icon: I.book,
     items: [
       { to: '/app/learn', label: 'Learn', icon: I.book },
       { to: '/app/opportunities', label: 'Opportunities', icon: I.seed },
@@ -109,6 +120,7 @@ export const appNav: { label: string; items: AppNavItem[] }[] = [
   },
   {
     label: 'Marketplace',
+    icon: I.bag,
     items: [
       { to: '/app/shop', label: 'Shop', icon: I.bag },
       { to: '/app/cart', label: 'Cart', icon: I.cart },
@@ -117,19 +129,18 @@ export const appNav: { label: string; items: AppNavItem[] }[] = [
   },
   {
     label: 'Ecosystem',
+    icon: I.network,
     items: [
       { to: '/app/founders', label: 'Founders', icon: I.star },
       { to: '/app/partners', label: 'Partners', icon: I.handshake },
       { to: '/app/stakeholders', label: 'Stakeholders', icon: I.grid },
       { to: '/app/institutions', label: 'Institutions', icon: I.book },
-      { to: '/app/sponsor', label: 'Sponsor dashboard', icon: I.chart },
-      { to: '/app/verify', label: 'Verify', icon: I.shield },
     ],
   },
   {
     label: 'Account',
+    icon: I.user,
     items: [
-      { to: '/app/notifications', label: 'Notifications', icon: I.bell },
       { to: '/app/profile', label: 'Profile', icon: I.user },
       { to: '/app/settings', label: 'Settings', icon: I.gear },
       { to: '/app/security', label: 'Security', icon: I.lock },

@@ -155,6 +155,7 @@ type RequestOptions = {
   signal?: AbortSignal;
   /** Skip the Authorization header even when a token exists. */
   anonymous?: boolean;
+  responseType?: 'blob';
   /**
    * Send this bearer token instead of the stored one. Used for the MFA
    * challenge, where the server issues a short-lived token that authorises
@@ -184,14 +185,14 @@ function buildUrl(path: string, query?: Query): string {
 async function request<T = unknown>(
   method: string,
   path: string,
-  { query, body, signal, anonymous, token: tokenOverride }: RequestOptions = {},
+  { query, body, signal, anonymous, token: tokenOverride, responseType }: RequestOptions = {},
 ): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
   if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true });
 
   const headers: Record<string, string> = {
-    Accept: 'application/json',
+    Accept: responseType === 'blob' ? 'application/pdf, application/json' : 'application/json',
     'X-Requested-With': 'AfrisportWeb',
   };
   // Only needed when the API is reached through an ngrok tunnel in local/dev.
@@ -226,6 +227,10 @@ async function request<T = unknown>(
     window.clearTimeout(timer);
   }
 
+  if (responseType === 'blob' && response.ok && !response.headers.get('Content-Type')?.includes('json')) {
+    return (await response.blob()) as T;
+  }
+
   let payload: unknown = null;
   const text = await response.text();
   if (text) {
@@ -258,6 +263,7 @@ async function request<T = unknown>(
 
 export const api = {
   get: <T = unknown>(path: string, opts?: RequestOptions) => request<T>('GET', path, opts),
+  getFile: (path: string) => request<Blob>('GET', path, { responseType: 'blob' }),
   post: <T = unknown>(path: string, body?: unknown, opts?: RequestOptions) =>
     request<T>('POST', path, { ...opts, body }),
   put: <T = unknown>(path: string, body?: unknown, opts?: RequestOptions) =>

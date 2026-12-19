@@ -12,6 +12,7 @@ export const media = {
   stadiumTunnel: img('stadium-tunnel'),
   nightMatch: img('night-match'),
   fansCelebrate: img('fans-celebrate'),
+  membershipTeam: img('membership-football-team'),
   pitchAerial: img('pitch-aerial'),
   pitchLine: img('pitch-line'),
 

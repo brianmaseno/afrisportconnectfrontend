@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useApi, useMutation } from '../../lib/useApi';
 import { api, extractList, mediaUrl } from '../../lib/api';
 import { formatDate, formatNumber, labelOf, relativeTime } from '../../lib/format';
-import { Badge, DataState, PageHeader, Panel, Row, Section } from '../ui';
+import { Badge, DataState, PageHeader, Panel, Row } from '../ui';
 import type { Club, FootballMatch, NewsItem } from '../../lib/types';
 
 /* -------------------------------------------------------------------------- */
@@ -250,85 +250,6 @@ export function ClubHubPage() {
           </DataState>
         </Panel>
       )}
-    </>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Standings                                                                   */
-/* -------------------------------------------------------------------------- */
-
-export function StandingsPage() {
-  const competitions = useApi<unknown>('/competitions');
-  const list = extractList<{ id: number; slug?: string; name: string }>(competitions.data);
-  const [slug, setSlug] = useState<string>('');
-
-  const active = slug || list[0]?.slug || '';
-  const table = useApi<unknown>(active ? `/standings/${active}` : null, [active]);
-  const compId = list.find((c) => (c.slug ?? String(c.id)) === active)?.id;
-  const teams = useApi<unknown>(compId ? `/competitions/${compId}/teams` : null, [compId]);
-
-  return (
-    <>
-      <PageHeader title="Standings" subtitle="League tables for the competitions you follow." />
-
-      {list.length > 0 && (
-        <div className="field" style={{ maxWidth: 340 }}>
-          <select className="field-select" value={active} onChange={(e) => setSlug(e.target.value)}>
-            {list.map((c) => (
-              <option key={c.id} value={c.slug ?? c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      <Section title="Teams">
-        <Panel className="panel-flush">
-          <DataState
-            loading={teams.loading}
-            error={teams.error}
-            data={extractList<{ id: number; name?: string; short_name?: string }>(teams.data)}
-            onRetry={teams.reload}
-            skeletonRows={1}
-            empty={{ title: 'No teams listed for this competition' }}
-          >
-            {(rows) =>
-              rows.map((t) => <Row key={t.id} title={t.name ?? 'Team'} meta={t.short_name ?? ''} />)
-            }
-          </DataState>
-        </Panel>
-      </Section>
-
-      <Section title="Table">
-        <Panel className="panel-flush">
-          <DataState
-            loading={table.loading}
-            error={table.error}
-            data={extractList<{
-              position?: number;
-              team?: string | { name?: string };
-              played?: number;
-              points?: number;
-            }>(table.data)}
-            onRetry={table.reload}
-            empty={{ title: 'No table available', body: 'Standings appear once matches are played.' }}
-          >
-            {(rows) =>
-              rows.map((r, i) => (
-                <Row
-                  key={i}
-                  media={<span style={{ fontWeight: 800 }}>{r.position ?? i + 1}</span>}
-                  title={labelOf(r.team) || 'Team'}
-                  meta={r.played !== undefined ? `${r.played} played` : ''}
-                  right={<Badge tone="green">{formatNumber(r.points)} pts</Badge>}
-                />
-              ))
-            }
-          </DataState>
-        </Panel>
-      </Section>
     </>
   );
 }

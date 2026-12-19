@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthShell } from './AuthShell';
+import { GoogleButton } from './GoogleButton';
+import { MfaSignIn } from './MfaSignIn';
 import { TextField, Alert } from '../components/Field';
 import { PasswordField } from '../components/PasswordField';
 import { useAuth } from '../lib/auth';
 import { useMutation } from '../lib/useApi';
-import { media } from '../lib/media';
+import type { LoginResult } from '../lib/types';
 
 export function LoginPage() {
-  const { login, verifyMfa } = useAuth();
+  const { login, loginGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/app';
@@ -19,16 +21,12 @@ export function LoginPage() {
   // Populated when the account has MFA switched on.
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [mfaChannel, setMfaChannel] = useState<string>('');
-  const [code, setCode] = useState('');
 
   // Phone sign-in is not enabled yet, so the form is email only.
   const signIn = useMutation(async () => login({ email: identity.trim(), password }));
+  const googleSignIn = useMutation(loginGoogle);
 
-  const confirmMfa = useMutation(async () => verifyMfa(mfaToken!, code.trim()));
-
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const result = await signIn.run();
+  function finishSignIn(result: LoginResult | null) {
     if (!result) return;
 
     if (result.requires_mfa && result.mfa_token) {
@@ -39,59 +37,14 @@ export function LoginPage() {
     navigate(redirectTo, { replace: true });
   }
 
-  async function onConfirmMfa(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const result = await confirmMfa.run();
-    if (result) navigate(redirectTo, { replace: true });
+    finishSignIn(await signIn.run());
   }
 
-  /* ---- MFA step ---- */
   if (mfaToken) {
-    return (
-      <AuthShell
-        title="Confirm it's you"
-        subtitle={`Enter the 6-digit code we sent to your ${mfaChannel === 'phone' ? 'phone' : 'email'}.`}
-        image={media.stadiumTunnel}
-      >
-        <form onSubmit={onConfirmMfa} noValidate>
-          {confirmMfa.error && <Alert>{confirmMfa.error}</Alert>}
-
-          <TextField
-            label="Verification code"
-            className="otp-input"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="······"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            required
-            autoFocus
-          />
-
-          <button
-            className="button button-green auth-submit"
-            type="submit"
-            disabled={confirmMfa.pending || code.length < 6}
-          >
-            {confirmMfa.pending ? 'Verifying…' : 'Verify and sign in'}
-          </button>
-
-          <div className="step-actions">
-            <button
-              className="button button-outline"
-              type="button"
-              onClick={() => {
-                setMfaToken(null);
-                setCode('');
-              }}
-            >
-              Back to sign in
-            </button>
-          </div>
-        </form>
-      </AuthShell>
-    );
+    return <MfaSignIn token={mfaToken} channel={mfaChannel} onBack={() => setMfaToken(null)}
+      onSuccess={() => navigate(redirectTo, { replace: true })} />;
   }
 
   /* ---- Credentials step ---- */
@@ -100,6 +53,12 @@ export function LoginPage() {
       title="Welcome back."
       subtitle="Sign in to your Fan Passport, membership, tickets and community."
     >
+      {googleSignIn.error && <Alert>{googleSignIn.error}</Alert>}
+      <GoogleButton
+        disabled={googleSignIn.pending || signIn.pending}
+        onCredential={async (credential) => finishSignIn(await googleSignIn.run(credential))}
+      />
+      <div className="auth-divider">or use email</div>
       <form onSubmit={onSubmit} noValidate>
         {signIn.error && <Alert>{signIn.error}</Alert>}
 
@@ -128,7 +87,7 @@ export function LoginPage() {
         <button
           className="button button-green auth-submit"
           type="submit"
-          disabled={signIn.pending}
+          disabled={signIn.pending || googleSignIn.pending}
         >
           {signIn.pending ? 'Signing in…' : 'Sign in'}
         </button>

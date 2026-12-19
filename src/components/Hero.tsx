@@ -21,6 +21,7 @@ export function Hero() {
       </div>
       <div className="hero-veil" aria-hidden="true" />
       <div className="hero-glow" aria-hidden="true" />
+      <span className="kit-stripe hero-stripe" aria-hidden="true" />
 
       <div className="hero-content shell">
         <Reveal className="hero-badge" dir="none">
@@ -54,6 +55,7 @@ export function Hero() {
           </Reveal>
 
           <Reveal className="hero-stats" delay={400} stagger>
+            <span className="hero-stats-label">The numbers</span>
             {stats.map((stat) => (
               <div key={stat.label} className="hero-stat">
                 <Counter to={stat.to} suffix={stat.suffix} className="hero-stat-value" />

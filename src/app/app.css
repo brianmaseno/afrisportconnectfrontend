@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .app {
-  --side-w: 262px;
+  --side-w: 254px;
   --top-h: 66px;
   display: grid;
   grid-template-columns: var(--side-w) minmax(0, 1fr);
@@ -61,24 +61,33 @@
   height: 100svh;
   display: flex;
   flex-direction: column;
-  padding: 16px 14px;
-  color: rgba(255, 255, 255, 0.72);
+  padding: 16px 12px 12px;
+  color: #d2e0da;
   background:
-    radial-gradient(600px 400px at 10% 0%, rgba(11, 110, 79, 0.3), transparent 62%),
-    linear-gradient(180deg, #0b1f3a 0%, #081527 100%);
-  border-right: 1px solid rgba(212, 175, 55, 0.16);
-  overflow-y: auto;
+    radial-gradient(300px 285px at 6% 0%, #205744a6, transparent 76%),
+    linear-gradient(175deg, #102c27, #0d2227 56%, #0b1928);
+  border-right: 1px solid #23433d;
+}
+
+.app-side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  margin-bottom: 15px;
 }
 
 .app-side-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 10px 16px;
+  padding: 3px 7px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 15.5px;
-  letter-spacing: -0.03em;
+  font-size: 1.08rem;
+  letter-spacing: -0.021em;
+  line-height: 1.12;
   color: #fff;
 }
 
@@ -87,51 +96,110 @@
   flex: none;
 }
 
-.app-nav {
-  flex: 1;
+.app-side-close {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff33;
+  border-radius: 9px;
+  background: #ffffff0b;
+  color: white;
+  font: 400 1.5rem/1 var(--font-body);
+  cursor: pointer;
 }
 
-.app-nav-group {
-  margin-bottom: 2px;
-}
-
-.app-nav-group > summary {
+.app-nav-search {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--r-sm);
+  gap: 9px;
+  flex: none;
+  min-height: 41px;
+  margin: 0 3px 12px;
+  padding-inline: 10px;
+  border: 1px solid #c9e7d92e;
+  border-radius: 9px;
+  background: #ffffff0a;
+  color: #c2d3ca;
+}
+
+.app-nav-search:focus-within { border-color: var(--gold-soft); }
+.app-nav-search svg { flex: none; width: 18px; height: 18px; }
+.app-nav-search input {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 0;
+  border: 0;
+  outline: none;
+  color: white;
+  background: transparent;
+  color-scheme: dark;
+  font: 500 0.9rem var(--font-body);
+}
+
+.app-nav-search input::placeholder { color: #bacdc2; }
+
+.app-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #57776e transparent;
+  padding: 2px 3px 8px;
+}
+
+.app-nav-primary,
+.app-nav-sections {
+  display: grid;
+  gap: 2px;
+}
+
+.app-nav-sections {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid #d3e6dc26;
+}
+
+.app-nav-disclosure {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c0d3ca;
+  font: 650 0.88rem var(--font-body);
+  text-align: left;
   cursor: pointer;
-  list-style: none;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(232, 201, 106, 0.75);
-  transition: background 0.2s var(--ease);
 }
 
-.app-nav-group > summary::-webkit-details-marker {
-  display: none;
+.app-nav-disclosure:hover,
+.app-nav-disclosure[aria-expanded='true'] {
+  color: #fff;
+  background: #ffffff0b;
 }
 
-.app-nav-group > summary:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--gold-soft);
+.app-nav-group-items {
+  margin: 3px 0 4px 18px;
+  padding-left: 7px;
+  border-left: 1px solid #ccdcd333;
 }
 
 .app-nav-chev {
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   flex: none;
-  opacity: 0.55;
+  margin-left: auto;
+  opacity: 0.7;
   transition: transform 0.22s var(--ease);
 }
 
-.app-nav-group[open] > .app-nav-chev,
-.app-nav-group[open] > summary .app-nav-chev {
+.app-nav-disclosure[aria-expanded='true'] .app-nav-chev {
   transform: rotate(180deg);
 }
 
@@ -139,11 +207,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
-  border-radius: var(--r-md);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  min-height: 39px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: #d6e4dc;
   position: relative;
   transition:
     background 0.3s var(--ease),
@@ -156,21 +225,25 @@
 }
 
 .app-nav-link.active {
-  background: linear-gradient(100deg, rgba(20, 160, 110, 0.28), rgba(212, 175, 55, 0.12));
+  background: linear-gradient(95deg, #24634e, #264c39);
   color: #fff;
 }
 
 .app-nav-link.active::before {
   content: "";
   position: absolute;
-  left: -14px;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
   width: 3px;
-  height: 22px;
+  height: 19px;
   border-radius: 0 3px 3px 0;
-  background: var(--gold);
+  background: var(--gold-soft);
 }
+
+.app-nav-link.active .app-nav-icon { color: var(--gold-soft); }
+.app-nav-link:focus-visible, .app-nav-disclosure:focus-visible { outline-offset: -2px; }
+.app-nav-empty { margin: 8px 10px; color: #d6e4dc; font-size: 0.9rem; }
 
 .app-nav-icon {
   display: grid;
@@ -191,16 +264,17 @@
   min-width: 20px;
   padding: 2px 6px;
   border-radius: 99px;
-  background: var(--error);
-  color: #fff;
+  background: var(--gold-soft);
+  color: #132c24;
   font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
 
 .app-side-foot {
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex: none;
+  padding-top: 8px;
+  border-top: 1px solid #d3e6dc26;
 }
 
 /* --- Top bar ------------------------------------------------------------- */
@@ -420,14 +494,19 @@
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 50;
-    width: var(--side-w);
+    width: min(310px, calc(100vw - 28px));
+    visibility: hidden;
     transform: translateX(-100%);
-    transition: transform 0.35s var(--ease);
+    transition: transform 0.28s var(--ease), visibility 0.28s;
   }
 
   .app-side.open {
     transform: none;
+    visibility: visible;
   }
+
+  .app-side-close { display: grid; }
+  .app-side .app-nav-link, .app-nav-disclosure { min-height: 43px; }
 
   .app-scrim {
     display: block;
@@ -444,4 +523,8 @@
   .app-user-name {
     display: none;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-side, .app-nav-chev, .app-nav-link { transition: none; }
 }

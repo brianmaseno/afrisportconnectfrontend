@@ -27,6 +27,8 @@ import { PricingPage } from './pages/PricingPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { AboutPage } from './pages/AboutPage';
+import { EventsPage as PublicEventsPage } from './pages/EventsPage';
+import { StoriesPage, RuthStoryPage } from './pages/StoriesPage';
 
 /* Auth */
 import { LoginPage } from './auth/LoginPage';
@@ -36,11 +38,12 @@ import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 /* Authenticated app */
 import { RequireAuth } from './app/AppLayout';
 import { AppHomePage } from './app/pages/HomePage';
-import { MatchesPage } from './app/pages/MatchesPage';
+import { MatchesPage, StandingsPage } from './app/pages/MatchesPage';
 import { DiscoverPage } from './app/pages/DiscoverPage';
 import { PassportPage } from './app/pages/PassportPage';
 import { CommunityPage, ChaptersPage, EventsPage } from './app/pages/CommunityPages';
 import { TourismPage, TourismDetailPage, TourismBookingsPage } from './app/pages/TourismPages';
+import { HospitalityPage, HospitalityHotelPage, HospitalityBookingsPage } from './app/pages/HospitalityPages';
 import { LearnPage, ImpactPage, HelpPage } from './app/pages/ExplorePages';
 import { ShopPage, ProductPage, OrderPage } from './app/pages/ShopPages';
 import { CoursePage } from './app/pages/CoursePage';
@@ -63,7 +66,7 @@ import {
   WalletPage,
   MembershipPage,
 } from './app/pages/AccountPages';
-import { ClubsPage, ClubHubPage, StandingsPage } from './app/pages/ClubPages';
+import { ClubsPage, ClubHubPage } from './app/pages/ClubPages';
 import { NewsPage, TvPage, AwardsPage } from './app/pages/MediaPages';
 import { PlayzonePage } from './app/pages/PlayzonePage';
 import { NetworkPage, CreatorsPage, FeedPage } from './app/pages/NetworkPages';
@@ -85,8 +88,6 @@ import { SettingsPage } from './app/pages/SettingsPage';
 import {
   EventPage,
   InstitutionsPage,
-  VerifyPage,
-  SponsorPage,
 } from './app/pages/ExtraPages';
 
 export default function App() {
@@ -129,6 +130,9 @@ export default function App() {
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="terms" element={<TermsPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="events" element={<PublicEventsPage />} />
+            <Route path="stories" element={<StoriesPage />} />
+            <Route path="stories/ruth-ngei" element={<RuthStoryPage />} />
           </Route>
 
           {/* ---------- Account ---------- */}
@@ -171,6 +175,9 @@ export default function App() {
                 <Route path="tourism" element={<TourismPage />} />
                 <Route path="tourism/bookings" element={<TourismBookingsPage />} />
                 <Route path="tourism/:slug" element={<TourismDetailPage />} />
+                <Route path="hospitality" element={<HospitalityPage />} />
+                <Route path="hospitality/bookings" element={<HospitalityBookingsPage />} />
+                <Route path="hospitality/hotels/:slug" element={<HospitalityHotelPage />} />
                 <Route path="events" element={<EventsPage />} />
                 <Route path="events/:slug" element={<EventPage />} />
                 <Route path="network" element={<NetworkPage />} />
@@ -202,8 +209,8 @@ export default function App() {
                 <Route path="partners" element={<PartnersPage />} />
                 <Route path="stakeholders" element={<StakeholdersPage />} />
                 <Route path="institutions" element={<InstitutionsPage />} />
-                <Route path="sponsor" element={<SponsorPage />} />
-                <Route path="verify" element={<VerifyPage />} />
+                <Route path="sponsor" element={<Navigate to="/app" replace />} />
+                <Route path="verify" element={<Navigate to="/app" replace />} />
 
                 {/* Account */}
                 <Route path="notifications" element={<NotificationsPage />} />

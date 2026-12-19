@@ -1,5 +1,8 @@
 .hero {
   position: relative;
+  /* Cancel the global `section` padding: it stacked ~230px on top of the
+     content and pushed the copy and buttons below the fold. */
+  padding: 0;
   min-height: 100svh;
   display: grid;
   align-items: end;
@@ -66,10 +69,18 @@
   pointer-events: none;
 }
 
+.hero-stripe {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+}
+
 .hero-content {
   position: relative;
   z-index: 2;
-  padding: calc(var(--nav-h) + 90px) 0 84px;
+  /* Spacing and type scale with viewport height too, so badge, title, copy and
+     buttons all land above the fold on short laptop screens. */
+  padding: calc(var(--nav-h) + clamp(20px, 5svh, 90px)) 0 clamp(36px, 8svh, 84px);
 }
 
 /* Badge ------------------------------------------------------------------ */
@@ -82,7 +93,7 @@
   border: 1px solid rgba(212, 175, 55, 0.34);
   background: rgba(10, 26, 48, 0.5);
   backdrop-filter: blur(14px);
-  margin-bottom: 26px;
+  margin-bottom: clamp(14px, 2.6svh, 26px);
 }
 
 .hero-badge img {
@@ -102,7 +113,7 @@
 /* Title ------------------------------------------------------------------ */
 .hero-title {
   margin: 0;
-  font-size: clamp(58px, 11.5vw, 148px);
+  font-size: clamp(46px, min(11.5vw, 17svh), 148px);
   line-height: 0.86;
   letter-spacing: -0.055em;
   text-transform: uppercase;
@@ -119,7 +130,7 @@
 
 /* Bottom row ------------------------------------------------------------- */
 .hero-bottom {
-  margin-top: 40px;
+  margin-top: clamp(20px, 4svh, 40px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
@@ -127,7 +138,7 @@
 }
 
 .hero-copy {
-  margin: 0 0 28px;
+  margin: 0 0 clamp(16px, 3svh, 28px);
   max-width: 52ch;
   font-size: clamp(16px, 1.4vw, 18.5px);
   line-height: 1.6;
@@ -151,6 +162,26 @@
   backdrop-filter: blur(18px) saturate(150%);
 }
 
+/* Scoreboard tab riding the top edge of the stat strip */
+.hero-stats {
+  position: relative;
+}
+
+.hero-stats-label {
+  position: absolute;
+  left: 22px;
+  /* Offset rather than a transform: the stagger animation owns `transform`. */
+  top: -11px;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+}
+
 .hero-stat {
   min-width: 96px;
 }
@@ -168,7 +199,7 @@
   color: transparent;
 }
 
-.hero-stat span {
+.hero-stat-value + span {
   display: block;
   margin-top: 8px;
   font-size: 11.5px;
@@ -261,7 +292,7 @@
     font-size: 27px;
   }
 
-  .hero-stat span {
+  .hero-stat-value + span {
     font-size: 10px;
     letter-spacing: 0.04em;
   }
@@ -276,5 +307,12 @@
   .hero-glow,
   .hero-scroll-line::after {
     animation: none;
+  }
+}
+
+/* On short screens the scroll cue would sit on top of the stat strip. */
+@media (max-height: 760px) {
+  .hero-scroll {
+    display: none;
   }
 }

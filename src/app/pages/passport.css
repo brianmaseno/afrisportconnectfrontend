@@ -1,285 +1,253 @@
-.passport-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 26px;
-  align-items: start;
+.passport-page {
+  --passport-ink: #142d25;
+  --passport-muted: #496055;
+  --passport-line: #d9e4dc;
+  max-width: 1120px;
+  margin-inline: auto;
+  color: var(--passport-ink);
 }
 
-/* ==========================================================================
-   The credential itself
-   ========================================================================== */
+.passport-page-heading { margin-bottom: 24px; }
+
+.passport-page-heading h1 {
+  margin: 0;
+  font: 850 clamp(2.4rem, 5vw, 4rem)/0.98 var(--font-display);
+  letter-spacing: -0.045em;
+}
+
+.passport-page-heading p {
+  margin: 9px 0 0;
+  color: var(--passport-muted);
+}
+
+.passport-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(252px, 1fr);
+  gap: clamp(16px, 2.4vw, 26px);
+}
 
 .passport-card {
   position: relative;
-  overflow: hidden;
-  padding: 0;
-  border-radius: var(--r-xl);
-  color: #fff;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  box-shadow: 0 34px 80px rgba(11, 31, 58, 0.32);
   isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  min-width: 0;
+  min-height: 345px;
+  padding: clamp(20px, 3.1vw, 36px);
+  border: 1px solid #466d53;
+  border-radius: 19px;
+  color: #f9fcf7;
+  background: radial-gradient(ellipse at 94% 5%, #2d664e, transparent 71%), linear-gradient(145deg, #142f26, #0a211c 75%);
+  box-shadow: 0 14px 35px #153a2626;
 }
 
-/* Soft brand bloom */
-.passport-glow {
-  position: absolute;
-  top: -140px;
-  right: -110px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  opacity: 0.32;
-  filter: blur(70px);
-  z-index: -1;
-}
-
-/* Guilloche-style hairlines — the security-print texture a real pass has */
 .passport-card::before {
-  content: "";
   position: absolute;
-  inset: 0;
   z-index: -1;
-  opacity: 0.5;
-  background-image:
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 13px),
-    repeating-linear-gradient(65deg, rgba(212, 175, 55, 0.05) 0 1px, transparent 1px 17px);
+  top: -64%;
+  right: -18%;
+  width: 78%;
+  aspect-ratio: 1;
+  border: 1px solid #e8c96a32;
+  border-radius: 50%;
+  box-shadow: 0 0 0 25px #e8c96a0f, 0 0 0 51px #e8c96a0b, 0 0 0 79px #e8c96a08;
+  content: '';
+  pointer-events: none;
 }
 
-/* --- Header band ---------------------------------------------------------- */
-.passport-top {
+.passport-top, .passport-brand, .passport-identity {
   display: flex;
   align-items: center;
+}
+
+.passport-top {
   justify-content: space-between;
-  gap: 14px;
-  padding: 22px 26px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.16);
+  gap: 12px;
 }
 
-.passport-top img {
-  object-fit: contain;
-}
+.passport-brand { gap: 9px; }
+.passport-brand img { flex: none; object-fit: contain; }
+.passport-brand > span { display: grid; line-height: 1.16; }
+.passport-brand strong { font-size: 1.04rem; }
 
-.passport-issuer {
-  flex: 1;
-  min-width: 0;
-}
-
-.passport-issuer strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.passport-issuer span {
-  display: block;
-  margin-top: 2px;
-  font-size: 9.5px;
+.passport-brand > span > span,
+.passport-label,
+.passport-meta dt {
+  color: #c0d4c9;
+  font-size: 0.71rem;
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.095em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
 }
 
 .passport-tier {
-  flex: none;
-  padding: 6px 14px;
-  border: 1px solid;
-  border-radius: 99px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  max-width: 45%;
+  padding: 4px 11px;
+  border: 1px solid #edcf7775;
+  border-radius: 999px;
+  color: #ffdf87;
+  background: #0a251b80;
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.075em;
+  text-align: center;
   text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* --- Body ----------------------------------------------------------------- */
-.passport-body {
-  padding: 26px;
+  overflow-wrap: anywhere;
 }
 
 .passport-identity {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: clamp(13px, 2vw, 22px);
+  margin-block: 25px;
+  min-width: 0;
 }
 
 .passport-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
-  object-fit: cover;
   flex: none;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  width: clamp(51px, 6.2vw, 74px);
+  aspect-ratio: 1;
+  border: 1px solid #e7cb8275;
+  border-radius: 14px;
+  object-fit: cover;
 }
 
 .passport-avatar-fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 800;
+  background: #285243;
+  color: #ffdf87;
+  font: 800 clamp(1.3rem, 2.75vw, 2rem)/1 var(--font-display);
 }
 
-.passport-identity strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(21px, 2.3vw, 26px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-}
-
-.passport-identity span {
-  display: block;
-  margin-top: 5px;
-  font-size: 12.5px;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* --- Detail grid ---------------------------------------------------------- */
-.passport-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 22px;
-  margin: 0;
-  padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.passport-meta dt {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
-  margin-bottom: 5px;
-}
-
-.passport-meta dd {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
+.passport-identity h2 {
+  margin: 4px 0 0;
+  font: 850 clamp(1.65rem, 3.8vw, 3.4rem)/1 var(--font-display);
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 
-/* The member number is the credential — treat it like one */
-.passport-number {
-  font-family: var(--font-display);
-  font-size: 19px !important;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--gold-soft);
+.passport-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 13px 17px;
+  margin: 0;
+  padding-top: 17px;
+  border-top: 1px solid #d7e8dc36;
 }
 
-/* --- QR strip ------------------------------------------------------------- */
-.passport-qr {
+.passport-meta dd {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 24px;
-  padding: 18px;
-  border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 5px;
+  margin: 4px 0 0;
+  line-height: 1.17;
+  font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
-.passport-qr img {
-  width: 104px;
-  height: 104px;
+.passport-member-number dd {
+  color: #ffdf87;
+  font-size: clamp(1.05rem, 2.05vw, 1.36rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.045em;
+}
+
+.passport-club img {
+  flex: none;
+  object-fit: contain;
+}
+
+.passport-page .passport-tools,
+.passport-page .passport-membership {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--passport-line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.passport-tools h2,
+.passport-summary h2,
+.passport-membership h2 {
+  margin: 0;
+  font: 800 clamp(1.3rem, 2.45vw, 1.78rem)/1.13 var(--font-display);
+  letter-spacing: -0.018em;
+}
+
+.passport-code {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 9px;
+  padding: 13px 0 15px;
+  text-align: center;
+}
+
+.passport-code img {
+  width: 146px;
+  height: 146px;
+  padding: 7px;
+  border: 1px solid var(--passport-line);
   border-radius: 12px;
   background: #fff;
-  padding: 7px;
-  flex: none;
+  object-fit: contain;
 }
 
-.passport-qr div {
-  min-width: 0;
+.passport-code p,
+.passport-qr-message,
+.passport-feedback,
+.passport-membership p {
+  margin: 0;
+  color: var(--passport-muted);
+  line-height: 1.35;
 }
 
-.passport-qr strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
-}
+.passport-code p { max-width: 28ch; font-size: 0.88rem; }
+.passport-qr-message { padding-block: 20px; }
+.passport-feedback { margin-top: 10px; font-size: 0.85rem; }
 
-.passport-qr span {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* No QR yet — keep the slot, explain why */
-.passport-qr-empty {
-  display: grid;
-  place-items: center;
-  width: 104px;
-  height: 104px;
-  flex: none;
-  border-radius: 12px;
-  border: 1px dashed rgba(255, 255, 255, 0.28);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-/* --- Footer strip --------------------------------------------------------- */
-.passport-foot {
+.passport-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.passport-actions .button { flex: 1 1 auto; }
+
+.passport-summary,
+.passport-membership { margin-top: 24px; }
+
+.passport-summary h2 { margin-bottom: 12px; }
+
+.passport-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.passport-stat { display: grid; gap: 4px; align-content: start; }
+.passport-stat > span, .passport-stat small { color: var(--passport-muted); }
+.passport-stat strong { font-size: clamp(1.3rem, 2.5vw, 2rem); line-height: 1.15; overflow-wrap: anywhere; }
+
+.passport-membership {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 26px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.2);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
 }
 
-.passport-foot span:last-child {
-  color: var(--gold-soft);
+.passport-membership p { margin-top: 5px; }
+
+@media (max-width: 730px) {
+  .passport-layout { grid-template-columns: minmax(0, 1fr); }
+  .passport-card { min-height: 310px; }
 }
 
-.passport-side .pg-section:last-child {
-  margin-bottom: 0;
-}
-
-/* --- Responsive ----------------------------------------------------------- */
-@media (max-width: 1000px) {
-  .passport-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 540px) {
-  .passport-body,
-  .passport-top,
-  .passport-foot {
-    padding-inline: 18px;
-  }
-
-  .passport-meta {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .passport-qr {
-    flex-direction: column;
-    text-align: center;
-  }
+@media (max-width: 480px) {
+  .passport-meta { gap: 12px 10px; }
+  .passport-member-number dd { font-size: 0.95rem; }
+  .passport-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .passport-stat:last-child { grid-column: 1 / -1; }
 }

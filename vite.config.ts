@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const target = env.VITE_API_PROXY_TARGET;
+  const previewHost = env.VITE_DEV_ALLOWED_HOST?.trim();
 
   /**
    * The deployed Laravel host does not send Access-Control-Allow-Origin for
@@ -43,6 +44,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
+      allowedHosts: previewHost ? [previewHost] : [],
+      headers: { 'Cross-Origin-Opener-Policy': 'same-origin-allow-popups' },
       proxy,
     },
     preview: {

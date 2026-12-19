@@ -97,6 +97,7 @@ export type User = {
   loyalty_level?: string | null;
   wallet_balance?: number;
   mfa_enabled?: boolean;
+  google_connected?: boolean;
   chapters?: Chapter[];
   roles?: string[];
   permissions?: string[];
@@ -156,6 +157,7 @@ export type FootballMatch = {
   competition?: { id?: number; name?: string } | string | null;
   venue?: string | null;
   status_short?: string | null;
+  status_label?: string | null;
 };
 
 export type NewsItem = {
@@ -180,6 +182,11 @@ export type EventItem = {
   cover?: string | null;
   is_free?: boolean;
   price?: string | number | null;
+  ticket_price?: string | number | null;
+  rsvp_confirmed?: boolean;
+  sold_out?: boolean;
+  categories?: { id: number; name: string; price: string | number; sold_out?: boolean; is_active?: boolean }[];
+  ticket_categories?: { id: number }[];
 };
 
 export type Product = {

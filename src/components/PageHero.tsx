@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Reveal } from './Reveal';
 import { brand } from '../lib/media';
@@ -70,6 +71,8 @@ export function PageHero({
         <img src={image} alt="" style={{ objectPosition: `center ${imagePosition}` }} />
       </div>
       <div className="page-hero-veil" aria-hidden="true" />
+      <div className="pitch-lines" aria-hidden="true" />
+      <span className="kit-stripe page-hero-stripe" aria-hidden="true" />
 
       <div className="page-hero-content shell">
         <Reveal className="page-hero-badge" dir="none">
@@ -77,9 +80,16 @@ export function PageHero({
           <span>{eyebrow}</span>
         </Reveal>
 
-        <Reveal delay={90}>
-          <h1 className="display page-hero-title">{title}</h1>
-        </Reveal>
+        {/* Each word rises out of its own mask; the label keeps it one phrase for screen readers. */}
+        <h1 className="display page-hero-title" aria-label={title}>
+          {title.split(' ').map((word, i) => (
+            <Fragment key={i}>
+              <span className="word" aria-hidden="true">
+                <span style={{ '--i': i } as CSSProperties}>{word}</span>
+              </span>{" "}
+            </Fragment>
+          ))}
+        </h1>
 
         <Reveal delay={190}>
           <p className="page-hero-copy">{copy}</p>

@@ -5,6 +5,7 @@ import { api, extractList, mediaUrl } from '../../lib/api';
 import { goToCheckout, payments } from '../../lib/payments';
 import { formatDate, formatMembershipUsd, formatMoney, formatNumber, relativeTime } from '../../lib/format';
 import { Alert, TextField } from '../../components/Field';
+import { GoogleButton } from '../../auth/GoogleButton';
 import { Badge, DataState, PageHeader, Panel, Row, Section, Stat } from '../ui';
 import type { MembershipTier, NotificationItem, RewardBalance, Ticket } from '../../lib/types';
 
@@ -18,6 +19,7 @@ export function ProfilePage() {
   const [name, setName] = useState('');
   const [occupation, setOccupation] = useState('');
   const [saved, setSaved] = useState(false);
+  const [googlePassword, setGooglePassword] = useState('');
 
   useEffect(() => {
     setName(user?.name ?? '');
@@ -28,6 +30,12 @@ export function ProfilePage() {
     await api.put('/auth/profile', { name: name.trim(), occupation: occupation.trim() || null });
     await refresh();
     setSaved(true);
+  });
+
+  const linkGoogle = useMutation(async (credential: string) => {
+    await api.post('/auth/google/link', { id_token: credential, password: googlePassword });
+    setGooglePassword('');
+    await refresh();
   });
 
   async function onSubmit(e: FormEvent) {
@@ -86,6 +94,25 @@ export function ProfilePage() {
               </div>
             </div>
           </Panel>
+
+          {user?.email && !user.is_guest && (
+            <Panel>
+              <h2>Google sign-in</h2>
+              {user.google_connected ? <p>Google account connected.</p> : (
+                <>
+                  {linkGoogle.error && <Alert>{linkGoogle.error}</Alert>}
+                  <TextField
+                    label="Confirm your current password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={googlePassword}
+                    onChange={(e) => setGooglePassword(e.target.value)}
+                  />
+                  <GoogleButton mode="continue_with" disabled={!googlePassword || linkGoogle.pending} onCredential={linkGoogle.run} />
+                </>
+              )}
+            </Panel>
+          )}
 
           <div className="grid-2">
             <Stat label="Club" value={user?.preferred_club?.name ?? '—'} />

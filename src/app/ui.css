@@ -797,6 +797,49 @@ button.chip {
   max-width: 56ch;
 }
 
+.dash-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 19px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid #ffffff44;
+  border-radius: 12px;
+  background: #ffffff15;
+  color: #fff;
+}
+
+.dash-club:hover { background: #ffffff25; }
+.dash-club small, .dash-club strong { display: block; }
+.dash-club small { color: var(--gold-soft); }
+.dash-club-crest {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  padding: 5px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b1f3a;
+  font-weight: 800;
+}
+.dash-club-crest img { width: 100%; height: 100%; object-fit: contain; }
+
+.support-ticket { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.support-ticket:last-child { border-bottom: 0; }
+.support-ticket summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+.support-ticket summary small { display: block; color: var(--muted); }
+.support-ticket p { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-club { animation: dash-club-in 350ms ease-out both; }
+  @keyframes dash-club-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 .dash-hero .eyebrow {
   color: var(--gold-soft);
   margin-bottom: 12px;

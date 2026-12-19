@@ -320,7 +320,7 @@
 }
 
 /* Breakpoints ------------------------------------------------------------ */
-@media (max-width: 1180px) {
+@media (max-width: 1320px) {
   .nav-links {
     gap: 0;
   }
@@ -331,7 +331,8 @@
   }
 }
 
-@media (max-width: 1040px) {
+/* Seven top-level entries need the room: the burger takes over earlier. */
+@media (max-width: 1160px) {
   .nav-links {
     display: none;
   }
