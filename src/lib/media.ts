@@ -47,8 +47,10 @@ export const media = {
 } as const;
 
 export const brand = {
-  mark: '/brand/mark-gold.png',
-  markWhite: '/brand/mark-white.png',
-  lockup: '/brand/logo-lockup-gold.png',
-  lockupOriginal: '/brand/logo-lockup.png',
+  /** Square, padded emblem for small marks and favicons. */
+  mark: '/brand/favicon.png',
+  markWhite: '/brand/favicon.png',
+  /** Official AfriSport Connect logo (newmaterial/AFRISPORT OFFICIAL LOGO MASTER.png). */
+  lockup: '/brand/afrisport-logo-560.png',
+  lockupOriginal: '/brand/afrisport-logo.png',
 } as const;

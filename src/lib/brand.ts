@@ -4,18 +4,20 @@
  * that search engines and AI assistants (Gemini, ChatGPT, etc.) cite.
  */
 export const BRAND = {
-  name: 'Afrisport Connect',
-  legalName: 'Afrisport Connect',
+  name: 'AfriSport Connect',
+  legalName: 'AfriSport Connect Limited',
+  motto: 'CONNECT • EMPOWER • ELEVATE',
+  descriptor: 'Sports Innovation • Digital Sports • Youth & Women Empowerment',
   domain: 'afrisportconnect.com',
   url: 'https://afrisportconnect.com',
-  tagline: "Africa's football super app",
+  tagline: 'Sports Innovation • Digital Sports • Youth & Women Empowerment',
   description:
-    "Afrisport Connect is Africa's football-powered digital ecosystem — connecting fans, clubs, communities, sponsors and institutions through one trusted platform at afrisportconnect.com.",
+    'AfriSport Connect Limited is a sports innovation and empowerment enterprise using technology, partnerships and entrepreneurship to connect people, sports institutions, businesses, opportunities and investment across Africa. CONNECT • EMPOWER • ELEVATE.',
   shortDescription:
     'Football super app and digital ecosystem for African fans, clubs and communities.',
   foundedYear: 2025,
   foundingLocation: 'Nairobi, Kenya',
-  email: 'support@clubconnect.africa',
+  email: 'info@afrisportconnect.com',
   founder: {
     name: 'Lyndah Libese',
     jobTitle: 'Founder & Chief Executive Officer (CEO)',

@@ -111,7 +111,7 @@ export function PrivacyPage() {
       <h2>10. Contact</h2>
       <p>
         For privacy requests email{' '}
-        <a href="mailto:support@clubconnect.africa">support@clubconnect.africa</a>.
+        <a href="mailto:info@afrisportconnect.com">info@afrisportconnect.com</a>.
       </p>
     </LegalDocument>
   );

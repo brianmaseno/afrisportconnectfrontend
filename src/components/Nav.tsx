@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Brand } from './Brand';
-import { navGroups, navLinks } from '../lib/navigation';
+import { corpNav } from '../corp/content';
 import { useAuth } from '../lib/auth';
 import { APP_ENABLED } from '../lib/api';
 import { useI18n } from '../lib/i18n';
-import type { MessageKey } from '../lib/locales/en';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import './Nav.css';
 
+/** Playbook §1.3: ten menus; persistent actions Get the App, Fan Passport, Join/Register, Partner With Us. */
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -17,7 +17,6 @@ export function Nav() {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
   const { t } = useI18n();
-  const linkLabel = (to: string, fallback: string) => t(('nav.' + to.slice(1)) as MessageKey) || fallback;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -26,7 +25,6 @@ export function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close everything on navigation.
   useEffect(() => {
     setMobileOpen(false);
     setOpenGroup(null);
@@ -49,7 +47,6 @@ export function Nav() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Small grace period so the pointer can travel from trigger to panel.
   const openNow = (label: string) => {
     window.clearTimeout(closeTimer.current);
     setOpenGroup(label);
@@ -59,20 +56,15 @@ export function Nav() {
     closeTimer.current = window.setTimeout(() => setOpenGroup(null), 160);
   };
 
+  const registerTo = APP_ENABLED ? '/signup' : '/download';
+
   return (
-    <header
-      className={`nav${scrolled ? ' scrolled' : ''}${mobileOpen ? ' menu-open' : ''}`}
-      onMouseLeave={closeSoon}
-    >
+    <header className={`nav${scrolled ? ' scrolled' : ''}${mobileOpen ? ' menu-open' : ''}`} onMouseLeave={closeSoon}>
       <div className="nav-inner shell-wide">
         <Brand />
 
         <nav className="nav-links" aria-label="Primary">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-top active' : 'nav-top')}>
-            Home
-          </NavLink>
-
-          {navGroups.map((group) => (
+          {corpNav.map((group) => (
             <div
               key={group.label}
               className={`nav-group${openGroup === group.label ? ' open' : ''}`}
@@ -89,13 +81,11 @@ export function Nav() {
                   <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 </svg>
               </button>
-
-              <div className="nav-panel" role="menu">
+              <div className="nav-panel nav-panel-compact">
                 <div className="nav-panel-inner">
                   {group.items.map((item) => (
-                    <Link key={item.to} to={item.to} className="nav-panel-item" role="menuitem">
+                    <Link key={item.to} to={item.to} className="nav-panel-item">
                       <strong>{item.label}</strong>
-                      <span>{item.blurb}</span>
                       <em aria-hidden="true">→</em>
                     </Link>
                   ))}
@@ -103,43 +93,27 @@ export function Nav() {
               </div>
             </div>
           ))}
-
-          {navLinks.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => (isActive ? 'nav-top active' : 'nav-top')}
-              onMouseEnter={() => setOpenGroup(null)}
-            >
-              {linkLabel(item.to, item.label)}
-            </NavLink>
-          ))}
         </nav>
 
         <div className="nav-actions">
           <LanguageSwitcher className="nav-lang" />
-          {APP_ENABLED &&
-            (isAuthenticated ? (
-              <Link className="button button-green button-sm nav-cta" to="/app">
-                {t('nav.myAccount')} <span aria-hidden="true">→</span>
-              </Link>
-            ) : (
-              <>
-                <Link className="nav-signin" to="/login">
-                  {t('nav.signIn')}
-                </Link>
-                <Link className="button button-green button-sm nav-cta" to="/signup">
-                  {t('nav.joinFree')} <span aria-hidden="true">→</span>
-                </Link>
-              </>
-            ))}
-
-          {!APP_ENABLED && (
-            <Link className="button button-green button-sm nav-cta" to="/download">
-              {t('nav.getApp')} <span aria-hidden="true">↗</span>
+          <Link className="nav-signin nav-act-wide" to="/super-app/fan-passport">
+            Fan Passport
+          </Link>
+          <Link className="button button-ghost button-sm nav-act-wide" to="/partnerships/apply">
+            Partner With Us
+          </Link>
+          <Link className="button button-gold button-sm nav-cta nav-act-mid" to="/download">
+            Get the App
+          </Link>
+          {APP_ENABLED && !isAuthenticated && (
+            <Link className="nav-signin" to="/login">
+              {t('nav.signIn')}
             </Link>
           )}
-
+          <Link className="button button-green button-sm nav-cta" to={APP_ENABLED && isAuthenticated ? '/app' : registerTo}>
+            {APP_ENABLED && isAuthenticated ? t('nav.myAccount') : 'Join / Register'}
+          </Link>
           <button
             className="menu-button"
             type="button"
@@ -153,34 +127,34 @@ export function Nav() {
         </div>
       </div>
 
-      {/* Mobile drawer */}
       <div className={`nav-drawer${mobileOpen ? ' open' : ''}`}>
         <div className="nav-drawer-scroll">
           <NavLink to="/" end className="drawer-link drawer-lead">
             Home
           </NavLink>
+          <div className="drawer-auth">
+            <Link className="button button-gold" to="/download">
+              Get the App
+            </Link>
+            <Link className="button button-ghost" to="/super-app/fan-passport">
+              Fan Passport
+            </Link>
+            <Link className="button button-green" to={registerTo}>
+              Join / Register
+            </Link>
+            <Link className="button button-ghost" to="/partnerships/apply">
+              Partner With Us
+            </Link>
+          </div>
 
-          <section className="drawer-group">
-            <h3>{t('nav.eventsAndStories')}</h3>
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
-              >
-                {linkLabel(item.to, item.label)}
-                <em aria-hidden="true">→</em>
-              </NavLink>
-            ))}
-          </section>
-
-          {navGroups.map((group) => (
+          {corpNav.map((group) => (
             <section key={group.label} className="drawer-group">
               <h3>{group.label}</h3>
               {group.items.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end
                   className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
                 >
                   {item.label}
@@ -192,24 +166,9 @@ export function Nav() {
 
           <div className="drawer-footer">
             <LanguageSwitcher className="drawer-lang" />
-            {APP_ENABLED ? (
-              isAuthenticated ? (
-                <Link className="button button-green" to="/app">
-                  {t('nav.myAccount')} <span aria-hidden="true">→</span>
-                </Link>
-              ) : (
-                <div className="drawer-auth">
-                  <Link className="button button-green" to="/signup">
-                    {t('nav.joinFree')} <span aria-hidden="true">→</span>
-                  </Link>
-                  <Link className="button button-ghost" to="/login">
-                    {t('nav.signIn')}
-                  </Link>
-                </div>
-              )
-            ) : (
-              <Link className="button button-green" to="/download">
-                {t('nav.getApp')} <span aria-hidden="true">↗</span>
+            {APP_ENABLED && !isAuthenticated && (
+              <Link className="button button-ghost" to="/login">
+                {t('nav.signIn')}
               </Link>
             )}
             <div className="drawer-meta">

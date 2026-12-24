@@ -8,24 +8,21 @@ type BrandProps = {
   onClick?: () => void;
 };
 
-/**
- * The Afrisport Connect lockup — the same gold shield used as the Flutter app icon
- * (mobile/assets/images/afrisport_connect_logo_annotated-Photoroom.png).
- */
+/** The official AfriSport Connect logo (newmaterial/AFRISPORT OFFICIAL LOGO MASTER.png) with wordmark and motto. */
 export function Brand({ tone = 'dark', className = '', onClick }: BrandProps) {
   return (
     <Link
       className={`brand brand-${tone} ${className}`.trim()}
       to="/"
-      aria-label="Afrisport Connect — home"
+      aria-label="AfriSport Connect — home"
       onClick={onClick}
     >
-      <img className="brand-mark" src={brand.mark} alt="" width={38} height={38} />
+      <img className="brand-mark" src={brand.mark} alt="" width={48} height={48} />
       <span className="brand-word">
         <b>
-          Afrisport Connect<span className="brand-dot">.</span>
+          AfriSport Connect<span className="brand-dot">.</span>
         </b>
-        <small>Africa&apos;s football super app</small>
+        <small>CONNECT • EMPOWER • ELEVATE</small>
       </span>
     </Link>
   );

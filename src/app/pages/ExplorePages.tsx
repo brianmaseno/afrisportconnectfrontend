@@ -218,7 +218,7 @@ export function HelpPage() {
         title="Help"
         subtitle="Answers to common questions, and how to reach the team."
         actions={
-          <a className="button button-green button-sm" href="mailto:support@clubconnect.africa">
+          <a className="button button-green button-sm" href="mailto:info@afrisportconnect.com">
             Contact support
           </a>
         }
@@ -232,7 +232,7 @@ export function HelpPage() {
           onRetry={articles.reload}
           empty={{
             title: 'No articles yet',
-            body: 'Email support@clubconnect.africa and the team will help.',
+            body: 'Email info@afrisportconnect.com and the team will help.',
           }}
         >
           {(items) =>

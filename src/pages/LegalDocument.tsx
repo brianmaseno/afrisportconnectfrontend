@@ -23,7 +23,7 @@ export function LegalDocument({ title, updatedAt, children }: LegalDocumentProps
         <Reveal className="legal-doc-foot">
           <p>
             Questions?{' '}
-            <a href="mailto:support@clubconnect.africa">support@clubconnect.africa</a>
+            <a href="mailto:info@afrisportconnect.com">info@afrisportconnect.com</a>
           </p>
           <div className="legal-doc-links">
             <Link to="/privacy">Privacy Policy</Link>

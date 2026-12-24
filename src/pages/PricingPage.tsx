@@ -300,7 +300,7 @@ function PlanCard({
   const isCorp = audience === 'corporate';
   const paid = plan.amount > 0;
   const ctaHref = isCorp
-    ? `mailto:support@clubconnect.africa?subject=${encodeURIComponent(`Corporate plan: ${plan.name}`)}`
+    ? `mailto:info@afrisportconnect.com?subject=${encodeURIComponent(`Corporate plan: ${plan.name}`)}`
     : '/signup';
   const ctaLabel = !paid
     ? 'Start free'
@@ -655,8 +655,8 @@ export function PricingPage() {
           <Reveal className="pricing-note" delay={120}>
             <p>
               Need a custom package or invoice? Email{' '}
-              <a href="mailto:support@clubconnect.africa?subject=Corporate%20partnership">
-                support@clubconnect.africa
+              <a href="mailto:info@afrisportconnect.com?subject=Corporate%20partnership">
+                info@afrisportconnect.com
               </a>
               .
             </p>

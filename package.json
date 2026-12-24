@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.app.json && vite build",
     "preview": "vite preview",
-    "test:i18n": "node --test src/lib/locales/locales.test.mjs"
+    "test:i18n": "node --test src/lib/locales/locales.test.mjs src/corp/content.test.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

@@ -121,7 +121,7 @@ export function TermsPage() {
       <h2>13. Contact</h2>
       <p>
         For Terms questions email{' '}
-        <a href="mailto:support@clubconnect.africa">support@clubconnect.africa</a>.
+        <a href="mailto:info@afrisportconnect.com">info@afrisportconnect.com</a>.
       </p>
     </LegalDocument>
   );

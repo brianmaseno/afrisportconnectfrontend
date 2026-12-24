@@ -53,7 +53,7 @@
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.7fr repeat(5, minmax(0, 1fr));
+  grid-template-columns: 1.7fr repeat(6, minmax(0, 1fr));
   gap: 40px 30px;
   padding-bottom: 46px;
 }
@@ -254,3 +254,10 @@
     display: none;
   }
 }
+
+.footer-newsletter { margin-top: 18px; }
+.footer-newsletter h3 { font-size: 14px; margin: 0 0 8px; }
+.footer-newsletter .field-label,
+.footer-newsletter .field-check { color: #cfd4d8; font-size: 12px; }
+.footer-newsletter .field-check a { color: var(--gold-soft); }
+.footer-contact a { color: var(--gold-soft); }

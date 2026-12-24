@@ -27,7 +27,9 @@ import { DownloadPage } from './pages/DownloadPage';
 import { PricingPage } from './pages/PricingPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
-import { AboutPage } from './pages/AboutPage';
+import { corpPages } from './corp/content';
+import { CorpPage } from './corp/CorpPage';
+import { LegalCentrePage, LegalDocRoute } from './corp/LegalCentre';
 import { EventsPage as PublicEventsPage } from './pages/EventsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
 import { StoriesPage, RuthStoryPage } from './pages/StoriesPage';
@@ -113,7 +115,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* ---------- Public marketing site (unchanged) ---------- */}
+          {/* ---------- Public corporate site (playbook pages from corp/content.ts + legacy marketing pages) ---------- */}
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
             <Route path="platform" element={<PlatformPage />} />
@@ -136,7 +138,11 @@ export default function App() {
             <Route path="download" element={<DownloadPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="terms" element={<TermsPage />} />
-            <Route path="about" element={<AboutPage />} />
+            {corpPages.map((def) => (
+              <Route key={def.path} path={def.path.slice(1)} element={<CorpPage def={def} />} />
+            ))}
+            <Route path="legal-centre" element={<LegalCentrePage />} />
+            <Route path="legal-centre/:slug" element={<LegalDocRoute />} />
             <Route path="events" element={<PublicEventsPage />} />
             <Route path="directory" element={<DirectoryPage />} />
             <Route path="stories" element={<StoriesPage />} />
