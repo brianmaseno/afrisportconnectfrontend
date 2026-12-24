@@ -4,6 +4,9 @@ import { Brand } from './Brand';
 import { navGroups, navLinks } from '../lib/navigation';
 import { useAuth } from '../lib/auth';
 import { APP_ENABLED } from '../lib/api';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/locales/en';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import './Nav.css';
 
 export function Nav() {
@@ -13,6 +16,8 @@ export function Nav() {
   const closeTimer = useRef<number | undefined>(undefined);
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
+  const { t } = useI18n();
+  const linkLabel = (to: string, fallback: string) => t(('nav.' + to.slice(1)) as MessageKey) || fallback;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -106,31 +111,32 @@ export function Nav() {
               className={({ isActive }) => (isActive ? 'nav-top active' : 'nav-top')}
               onMouseEnter={() => setOpenGroup(null)}
             >
-              {item.label}
+              {linkLabel(item.to, item.label)}
             </NavLink>
           ))}
         </nav>
 
         <div className="nav-actions">
+          <LanguageSwitcher className="nav-lang" />
           {APP_ENABLED &&
             (isAuthenticated ? (
               <Link className="button button-green button-sm nav-cta" to="/app">
-                My account <span aria-hidden="true">→</span>
+                {t('nav.myAccount')} <span aria-hidden="true">→</span>
               </Link>
             ) : (
               <>
                 <Link className="nav-signin" to="/login">
-                  Sign in
+                  {t('nav.signIn')}
                 </Link>
                 <Link className="button button-green button-sm nav-cta" to="/signup">
-                  Join free <span aria-hidden="true">→</span>
+                  {t('nav.joinFree')} <span aria-hidden="true">→</span>
                 </Link>
               </>
             ))}
 
           {!APP_ENABLED && (
             <Link className="button button-green button-sm nav-cta" to="/download">
-              Get the app <span aria-hidden="true">↗</span>
+              {t('nav.getApp')} <span aria-hidden="true">↗</span>
             </Link>
           )}
 
@@ -155,14 +161,14 @@ export function Nav() {
           </NavLink>
 
           <section className="drawer-group">
-            <h3>Events &amp; stories</h3>
+            <h3>{t('nav.eventsAndStories')}</h3>
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) => (isActive ? 'drawer-link active' : 'drawer-link')}
               >
-                {item.label}
+                {linkLabel(item.to, item.label)}
                 <em aria-hidden="true">→</em>
               </NavLink>
             ))}
@@ -185,29 +191,30 @@ export function Nav() {
           ))}
 
           <div className="drawer-footer">
+            <LanguageSwitcher className="drawer-lang" />
             {APP_ENABLED ? (
               isAuthenticated ? (
                 <Link className="button button-green" to="/app">
-                  My account <span aria-hidden="true">→</span>
+                  {t('nav.myAccount')} <span aria-hidden="true">→</span>
                 </Link>
               ) : (
                 <div className="drawer-auth">
                   <Link className="button button-green" to="/signup">
-                    Join free <span aria-hidden="true">→</span>
+                    {t('nav.joinFree')} <span aria-hidden="true">→</span>
                   </Link>
                   <Link className="button button-ghost" to="/login">
-                    Sign in
+                    {t('nav.signIn')}
                   </Link>
                 </div>
               )
             ) : (
               <Link className="button button-green" to="/download">
-                Get the app <span aria-hidden="true">↗</span>
+                {t('nav.getApp')} <span aria-hidden="true">↗</span>
               </Link>
             )}
             <div className="drawer-meta">
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/terms">Terms</Link>
+              <Link to="/privacy">{t('nav.privacy')}</Link>
+              <Link to="/terms">{t('nav.terms')}</Link>
             </div>
           </div>
         </div>

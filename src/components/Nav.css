@@ -382,3 +382,23 @@
     padding: 9px 10px;
   }
 }
+
+/* Language switcher (PRD §6) */
+.lang-switch select {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.lang-switch select option { color: #111; }
+.drawer-lang { margin-bottom: 14px; display: inline-block; }
+
+/* Arabic is right-to-left: flip directional arrows and text alignment */
+html[dir='rtl'] .nav-cta span[aria-hidden='true'],
+html[dir='rtl'] .drawer-link em { display: inline-block; transform: scaleX(-1); }
+html[dir='rtl'] body { text-align: start; }

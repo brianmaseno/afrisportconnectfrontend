@@ -63,6 +63,7 @@ export const navGroups: NavGroup[] = [
 /** Plain top-level links that sit beside the mega-menu groups. */
 export const navLinks: NavItem[] = [
   { to: '/events', label: 'Events', blurb: 'Where we show up: tournaments and sports days we sponsor.' },
+  { to: '/directory', label: 'Directory', blurb: 'Approved local businesses and service providers.' },
   { to: '/stories', label: 'Stories', blurb: 'The athletes and people we stand behind.' },
 ];
 

@@ -28,11 +28,15 @@ export function EventPage() {
   const coverRef = useRef<HTMLInputElement | null>(null);
 
   const rsvp = useMutation(async () => {
-    const result = await api.post<{ ticket?: { id: number }; requires_payment?: boolean; payment?: PaystackInit }>(
+    const result = await api.post<{ ticket?: { id: number }; requires_payment?: boolean; payment?: PaystackInit; status?: string }>(
       `/events/${slug}/rsvp`, { category_id: categoryId ? Number(categoryId) : undefined },
     );
     if (result?.ticket) {
       setConfirmedSlug(slug);
+    } else if (result?.status === 'pending') {
+      setNotice('Request submitted. The organiser has not confirmed your place yet.');
+    } else if (result?.status === 'declined') {
+      throw new ApiError('The organiser could not offer you a place.');
     } else if (!result?.requires_payment || !goToCheckout(result.payment)) {
       throw new ApiError('Ticket checkout is unavailable.');
     }

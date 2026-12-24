@@ -56,6 +56,7 @@ export const appPrimaryNav: AppNavItem[] = [
   { to: '/app/matches', label: 'Match Centre', icon: I.ball },
   { to: '/app/standings', label: 'League Tables', icon: I.grid },
   { to: '/app/clubs', label: 'Clubs', icon: I.shield },
+  { to: '/app/following', label: 'Following', icon: I.star },
   { to: '/app/events', label: 'Events', icon: I.calendar },
   { to: '/app/passport', label: 'Fan Passport', icon: I.card },
   { to: '/app/notifications', label: 'Notifications', icon: I.bell },
@@ -142,6 +143,8 @@ export const appNav: { label: string; icon: ReactNode; items: AppNavItem[] }[] =
     icon: I.user,
     items: [
       { to: '/app/profile', label: 'Profile', icon: I.user },
+      { to: '/app/organisation', label: 'Organisation', icon: I.shield },
+      { to: '/app/my-business', label: 'My business', icon: I.shield },
       { to: '/app/settings', label: 'Settings', icon: I.gear },
       { to: '/app/security', label: 'Security', icon: I.lock },
       { to: '/app/help', label: 'Help', icon: I.help },

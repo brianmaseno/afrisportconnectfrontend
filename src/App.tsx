@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { SiteLayout } from './components/SiteLayout';
 import { AuthProvider } from './lib/auth';
+import { LanguageProvider } from './lib/i18n';
 import { APP_ENABLED } from './lib/api';
 
 /* Marketing */
@@ -28,6 +29,7 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { AboutPage } from './pages/AboutPage';
 import { EventsPage as PublicEventsPage } from './pages/EventsPage';
+import { DirectoryPage } from './pages/DirectoryPage';
 import { StoriesPage, RuthStoryPage } from './pages/StoriesPage';
 
 /* Auth */
@@ -85,6 +87,10 @@ import {
 } from './app/pages/ProgrammePages';
 import { AssistantPage } from './app/pages/AssistantPage';
 import { SettingsPage } from './app/pages/SettingsPage';
+import { OrganisationPage } from './app/pages/OrganisationPage';
+import { InvitationPage } from './app/pages/InvitationPage';
+import { MyBusinessPage } from './app/pages/MyBusinessPage';
+import { FollowingPage } from './app/pages/FollowingPage';
 import {
   EventPage,
   InstitutionsPage,
@@ -103,6 +109,7 @@ export default function App() {
   }, []);
 
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <AuthProvider>
         <Routes>
@@ -131,6 +138,7 @@ export default function App() {
             <Route path="terms" element={<TermsPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="events" element={<PublicEventsPage />} />
+            <Route path="directory" element={<DirectoryPage />} />
             <Route path="stories" element={<StoriesPage />} />
             <Route path="stories/ruth-ngei" element={<RuthStoryPage />} />
           </Route>
@@ -216,6 +224,10 @@ export default function App() {
                 <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="organisation" element={<OrganisationPage />} />
+                <Route path="my-business" element={<MyBusinessPage />} />
+                <Route path="invitations/:token" element={<InvitationPage />} />
+                <Route path="following" element={<FollowingPage />} />
                 <Route path="security" element={<SecurityPage />} />
                 <Route path="help" element={<HelpPage />} />
                 <Route path="support" element={<SupportPage />} />
@@ -227,5 +239,6 @@ export default function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+    </LanguageProvider>
   );
 }

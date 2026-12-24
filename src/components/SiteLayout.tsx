@@ -5,6 +5,7 @@ import { Footer } from './Footer';
 import { Loader } from './Loader';
 import { ScrollProgress } from './ScrollProgress';
 import { usePointerFx } from '../lib/usePointerFx';
+import { PageTranslator } from './PageTranslator';
 import './SiteLayout.css';
 
 export function SiteLayout() {
@@ -39,6 +40,7 @@ export function SiteLayout() {
         Skip to content
       </a>
       <Nav />
+      <PageTranslator />
       <main id="main" key={pathname} className={`page${transitioning ? ' page-enter' : ''}`}>
         <Outlet />
       </main>

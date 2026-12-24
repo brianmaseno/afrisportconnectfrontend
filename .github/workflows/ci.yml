@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Config-malware guard
+        run: |
+          if grep -rlE -e '_\$_[0-9a-f]{4}=\(function' -e '.{2000,}' --include='*.config.*' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=vendor . | grep .; then echo 'Suspicious config file found'; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:i18n
+      - run: npm run build

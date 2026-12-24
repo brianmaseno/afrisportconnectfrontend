@@ -1,0 +1,12 @@
+.directory { padding: clamp(48px, 7vw, 96px) 0; }
+.directory-filters { display: grid; gap: 16px; grid-template-columns: 2fr 1fr; margin-bottom: 32px; }
+.directory-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.directory-card { padding: 22px; border: 1px solid var(--line, rgba(0, 0, 0, 0.12)); border-radius: 14px; background: #fff; }
+.directory-card h3 { margin: 10px 0 6px; }
+.directory-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.directory-submit { margin-top: clamp(48px, 7vw, 96px); max-width: 640px; }
+.directory-form { display: grid; gap: 14px; }
+@media (max-width: 640px) { .directory-filters { grid-template-columns: 1fr; } }
+.directory-enquiry { margin-top: 12px; border-top: 1px solid var(--line, rgba(0, 0, 0, 0.12)); padding-top: 10px; }
+.directory-enquiry summary { cursor: pointer; font-weight: 600; }
+.directory-report { background: none; border: 0; padding: 6px 0 0; font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; opacity: 0.7; }

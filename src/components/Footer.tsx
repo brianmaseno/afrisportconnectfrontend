@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { API_ORIGIN } from '../lib/api';
 import { brand } from '../lib/media';
 import { navGroups } from '../lib/navigation';
+import { useI18n } from '../lib/i18n';
 import './Footer.css';
 
 const socials = [
@@ -13,6 +14,7 @@ const socials = [
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const { t } = useI18n();
 
   return (
     <footer className="site-footer grain">
@@ -75,8 +77,9 @@ export function Footer() {
           <nav className="footer-col" aria-label="Company">
             <h3>Company</h3>
             <Link to="/about">About</Link>
-            <Link to="/events">Events</Link>
-            <Link to="/stories">Stories</Link>
+            <Link to="/events">{t('nav.events')}</Link>
+            <Link to="/stories">{t('nav.stories')}</Link>
+            <Link to="/directory">{t('nav.directory')}</Link>
             <Link to="/impact">Impact &amp; ESG</Link>
             <a href="mailto:support@clubconnect.africa">Help centre</a>
             <a href="mailto:support@clubconnect.africa?subject=Afrisport%20Connect%20feedback">
@@ -113,8 +116,8 @@ export function Footer() {
           <span>© {year} Afrisport Connect. All rights reserved.</span>
           <div className="footer-legal">
             <Link to="/about">About</Link>
-            <Link to="/privacy">Privacy</Link>
-            <Link to="/terms">Terms</Link>
+            <Link to="/privacy">{t('nav.privacy')}</Link>
+            <Link to="/terms">{t('nav.terms')}</Link>
             <Link to="/legal">Legal framework</Link>
           </div>
           <span className="footer-motto">Official site: afrisportconnect.com</span>

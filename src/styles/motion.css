@@ -201,3 +201,9 @@
   from { translate: 3% 0; }
   to { translate: -3% 0; }
 }
+
+/* Google Website Translator: keep its UI out of sight; our own switcher drives it. */
+.gt-mount { position: absolute; width: 0; height: 0; overflow: hidden; }
+.goog-te-banner-frame, .skiptranslate iframe, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Reveal } from './Reveal';
 import { brand } from '../lib/media';
 import { useParallax } from '../lib/useParallax';
+import { useI18n } from '../lib/i18n';
 import './PageHero.css';
 
 type PageHeroProps = {
@@ -63,6 +64,7 @@ export function PageHero({
   secondaryHref,
   secondaryLabel,
 }: PageHeroProps) {
+  const { lang } = useI18n();
   const bgRef = useParallax<HTMLDivElement>(80);
 
   return (
@@ -81,10 +83,10 @@ export function PageHero({
         </Reveal>
 
         {/* Each word rises out of its own mask; the label keeps it one phrase for screen readers. */}
-        <h1 className="display page-hero-title" aria-label={title}>
-          {title.split(' ').map((word, i) => (
+        <h1 className="display page-hero-title" aria-label={lang === 'en' ? title : undefined}>
+          {(lang === 'en' ? title.split(' ') : [title]).map((word, i) => (
             <Fragment key={i}>
-              <span className="word" aria-hidden="true">
+              <span className="word" aria-hidden={lang === 'en' ? true : undefined}>
                 <span style={{ '--i': i } as CSSProperties}>{word}</span>
               </span>{" "}
             </Fragment>

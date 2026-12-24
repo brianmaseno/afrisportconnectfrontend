@@ -167,6 +167,9 @@ export type NewsItem = {
   excerpt?: string | null;
   body?: string | null;
   image?: string | null;
+  image_alt?: string | null;
+  category?: string | null;
+  author?: string | null;
   published_at?: string | null;
   club?: Club | null;
 };

@@ -85,6 +85,14 @@ export function ClubHubPage() {
   const polls = useApi<unknown>(tab === 'polls' ? `/clubs/${slug}/polls` : null, [slug, tab]);
   const board = useApi<unknown>(tab === 'leaderboard' ? `/clubs/${slug}/leaderboard` : null, [slug, tab]);
 
+  const follows = useApi<{ data?: { slug: string }[] } | { slug: string }[]>('/my/follows', [slug]);
+  const following = ((Array.isArray(follows.data) ? follows.data : follows.data?.data) ?? []).some((c) => c.slug === slug);
+  const toggleFollow = useMutation(async () => {
+    if (following) await api.delete(`/clubs/${slug}/follow`);
+    else await api.post(`/clubs/${slug}/follow`);
+    follows.reload();
+  });
+
   const vote = useMutation(async (pollId: number, optionId: number) => {
     await api.post(`/polls/${pollId}/vote`, { option_id: optionId });
     polls.reload();
@@ -98,9 +106,21 @@ export function ClubHubPage() {
         title={club.data?.name ?? 'Club'}
         subtitle={club.data?.description ?? 'Club news, fixtures, polls and supporters.'}
         actions={
+          <div className="inline" style={{ gap: 8 }}>
+            <button
+              type="button"
+              className={`button button-sm ${following ? 'button-outline' : 'button-green'}`}
+              aria-pressed={following}
+              disabled={toggleFollow.pending}
+              onClick={() => void toggleFollow.run()}
+            >
+              {following ? 'Following' : 'Follow for news alerts'}
+            </button>
+
           <Link className="button button-outline button-sm" to="/app/clubs">
             All clubs
           </Link>
+          </div>
         }
       />
 
@@ -144,9 +164,9 @@ export function ClubHubPage() {
               items.map((n) => (
                 <Row
                   key={n.id}
-                  media={mediaUrl(n.image) ? <img src={mediaUrl(n.image)!} alt="" loading="lazy" /> : null}
+                  media={mediaUrl(n.image) ? <img src={mediaUrl(n.image)!} alt={n.image_alt ?? ''} loading="lazy" /> : null}
                   title={n.title}
-                  meta={n.excerpt ?? ''}
+                  meta={[n.category, n.excerpt].filter(Boolean).join(' · ')}
                   right={<span>{relativeTime(n.published_at)}</span>}
                 />
               ))

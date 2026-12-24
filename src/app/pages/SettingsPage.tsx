@@ -4,6 +4,7 @@ import { useApi, useMutation } from '../../lib/useApi';
 import { api, API_BASE_URL, getToken } from '../../lib/api';
 import { Alert } from '../../components/Field';
 import { PageHeader, Panel, Section } from '../ui';
+import { ConsentSection } from './ConsentSection';
 
 type Prefs = Record<string, boolean>;
 
@@ -111,6 +112,8 @@ export function SettingsPage() {
           )}
         </Panel>
       </Section>
+
+      <ConsentSection />
 
       <Section title="Your data">
         <Panel>

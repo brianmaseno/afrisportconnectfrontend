@@ -358,3 +358,9 @@ SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code' in 'field list'
 
 The `countries` table has `iso2`/`iso3`, not `code`. The Opportunities page
 renders its error state correctly; it will populate once the query is fixed.
+
+## Languages (PRD §6)
+
+Every public page is machine-translated into all eight languages by the free Google Website Translator widget (`src/components/PageTranslator.tsx`), loaded only after a visitor picks a non-English language (page text is then sent to Google). It is never active on the signed-in app. The hand-written dictionaries below keep the navigation and key labels exact.
+
+Eight interface languages: English, Kiswahili, Arabic (RTL), Simplified Chinese, French, Russian, Spanish, German. `src/lib/i18n.tsx` provides `useI18n()` (`t`, `formatNumber/Date/Currency`) and sets `<html lang dir>`; the choice is saved in `localStorage` (`afrisport.lang`) and falls back to the browser language. Strings live in `src/lib/locales/*.ts` (English is the source; `npm run test:i18n` checks every locale has the same keys). Hand-written: navigation, footer links, switcher and Directory labels. Everything else on public pages is machine-translated (quality varies; legal pages should be professionally translated before launch).
