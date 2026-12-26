@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Brand } from './Brand';
-import { corpNav } from '../corp/content';
+import { corpNav, navMenus } from '../corp/content';
 import { useAuth } from '../lib/auth';
 import { APP_ENABLED } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -64,35 +64,46 @@ export function Nav() {
         <Brand />
 
         <nav className="nav-links" aria-label="Primary">
-          {corpNav.map((group) => (
-            <div
-              key={group.label}
-              className={`nav-group${openGroup === group.label ? ' open' : ''}`}
-              onMouseEnter={() => openNow(group.label)}
-            >
-              <button
-                type="button"
-                className="nav-top nav-trigger"
-                aria-expanded={openGroup === group.label}
-                onClick={() => setOpenGroup((v) => (v === group.label ? null : group.label))}
+          {navMenus.map((menu) => {
+            const groups = menu.groups.map((g) => corpNav.find((x) => x.label === g)!);
+            return (
+              <div
+                key={menu.label}
+                className={`nav-group${openGroup === menu.label ? ' open' : ''}`}
+                onMouseEnter={() => openNow(menu.label)}
               >
-                {group.label}
-                <svg viewBox="0 0 10 6" aria-hidden="true" className="nav-caret">
-                  <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                </svg>
-              </button>
-              <div className="nav-panel nav-panel-compact">
-                <div className="nav-panel-inner">
-                  {group.items.map((item) => (
-                    <Link key={item.to} to={item.to} className="nav-panel-item">
-                      <strong>{item.label}</strong>
-                      <em aria-hidden="true">→</em>
-                    </Link>
-                  ))}
+                <button
+                  type="button"
+                  className="nav-top nav-trigger"
+                  aria-expanded={openGroup === menu.label}
+                  onClick={() => setOpenGroup((v) => (v === menu.label ? null : menu.label))}
+                >
+                  {menu.label}
+                  <svg viewBox="0 0 10 6" aria-hidden="true" className="nav-caret">
+                    <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </button>
+                <div className={`nav-panel nav-panel-compact${groups.length > 1 ? ' nav-panel-wide' : ''}`}>
+                  <div className="nav-panel-inner nav-panel-cols">
+                    {groups.map((g) => (
+                      <div key={g.label} className="nav-panel-col">
+                        {groups.length > 1 && <h4 className="nav-panel-title">{g.label}</h4>}
+                        {g.items.map((item) => (
+                          <Link key={item.to + item.label} to={item.to} className="nav-panel-item">
+                            <strong>{item.label}</strong>
+                            <em aria-hidden="true">→</em>
+                          </Link>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+          <NavLink to="/partners" className={({ isActive }) => (isActive ? 'nav-top nav-partners active' : 'nav-top nav-partners')}>
+            Partners
+          </NavLink>
         </nav>
 
         <div className="nav-actions">
@@ -131,6 +142,9 @@ export function Nav() {
         <div className="nav-drawer-scroll">
           <NavLink to="/" end className="drawer-link drawer-lead">
             Home
+          </NavLink>
+          <NavLink to="/partners" className="drawer-link drawer-lead">
+            Partners
           </NavLink>
           <div className="drawer-auth">
             <Link className="button button-gold" to="/download">

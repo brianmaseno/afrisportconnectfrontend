@@ -3,6 +3,7 @@ import { PageHero } from '../components/PageHero';
 import { Reveal } from '../components/Reveal';
 import { Seo } from '../components/Seo';
 import { EnquiryForm } from './EnquiryForm';
+import { AdShowcase } from './AdShowcase';
 import { NewsList } from './NewsList';
 import type { Action, Block, PageDef } from './content';
 import { media } from '../lib/media';
@@ -155,6 +156,15 @@ function BlockView({ b, pic, flip, pool }: { b: Block; pic: string; flip: boolea
                 <p>{f.a}</p>
               </details>
             ))}
+          </div>
+        </section>
+      );
+    case 'ads':
+      return (
+        <section className="corp-section">
+          <div className="shell">
+            <Head eyebrow={b.eyebrow} heading={b.heading} intro={b.intro} />
+            <AdShowcase />
           </div>
         </section>
       );

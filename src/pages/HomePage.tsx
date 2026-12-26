@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Reveal } from '../components/Reveal';
 import { Seo } from '../components/Seo';
 import { ActionLink } from '../corp/CorpPage';
+import { PartnersShowcase } from '../corp/PartnersShowcase';
 import { HomeHero } from '../corp/HomeHero';
 import { NewsList } from '../corp/NewsList';
 import { homeCopy, pillars } from '../corp/content';
@@ -32,6 +33,7 @@ export function HomePage() {
       <Seo />
 
       <HomeHero />
+      <PartnersShowcase />
       <span id="intro" />
 
       <section className="corp-section">
@@ -83,24 +85,6 @@ export function HomePage() {
           </div>
           <img src={media.phoneApp} alt="The AfriSport Connect Super App on a phone" loading="lazy" />
         </div>
-      </section>
-
-      <section className="corp-section">
-        <div className="shell corp-narrow">
-          <p className="eyebrow">Partners & sponsors</p>
-          <h2 className="display">POWERED BY PARTNERSHIPS. UNITED BY PURPOSE.</h2>
-          <p className="corp-body">
-            We work with organisations that share our ambition to develop sports, unlock opportunities and create lasting value.
-            Discover the organisations and institutions contributing to our ecosystem.
-          </p>
-          <p className="corp-muted">Approved partner and sponsor logos appear here once permission is confirmed.</p>
-          <ActionLink a={{ label: 'BECOME A PARTNER', to: '/partnerships/apply' }} />
-        </div>
-        <Reveal stagger className="shell home-strip">
-          <img src={media.handshakePartner} alt="" loading="lazy" />
-          <img src={media.stadiumTunnel} alt="" loading="lazy" />
-          <img src={media.commerceMerch} alt="" loading="lazy" />
-        </Reveal>
       </section>
 
       <section className="corp-section corp-alt">

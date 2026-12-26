@@ -4,6 +4,7 @@ import { ActionLink } from './CorpPage';
 import { brand, media } from '../lib/media';
 import { BRAND } from '../lib/brand';
 import { APP_ENABLED } from '../lib/api';
+import { partnerAds } from './partners';
 import './hero.css';
 
 const audiences = ['FANS', 'ATHLETES', 'CLUBS', 'SPONSORS', 'INVESTORS', 'COMMUNITIES'];
@@ -96,6 +97,13 @@ export function HomeHero() {
           </ul>
         </div>
       </div>
+
+      <a className="hh-partners" href="#partners-ads" aria-label="Featured partners">
+        <span>Featured partners</span>
+        {partnerAds.map((p) => (
+          <img key={p.name} src={p.logo} alt={p.name} />
+        ))}
+      </a>
 
       <div className="hh-marquee" aria-hidden="true">
         <div className="hh-marquee-track">

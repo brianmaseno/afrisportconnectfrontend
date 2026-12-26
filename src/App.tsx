@@ -29,6 +29,8 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { corpPages } from './corp/content';
 import { CorpPage } from './corp/CorpPage';
+import { PartnersPage as CorpPartnersPage } from './corp/PartnersPage';
+import { NewsStoryPage } from './corp/NewsStoryPage';
 import { LegalCentrePage, LegalDocRoute } from './corp/LegalCentre';
 import { EventsPage as PublicEventsPage } from './pages/EventsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
@@ -141,6 +143,9 @@ export default function App() {
             {corpPages.map((def) => (
               <Route key={def.path} path={def.path.slice(1)} element={<CorpPage def={def} />} />
             ))}
+            <Route path="partners" element={<CorpPartnersPage />} />
+            <Route path="partnerships/directory" element={<Navigate to="/partners" replace />} />
+            <Route path="media/news/:slug" element={<NewsStoryPage />} />
             <Route path="legal-centre" element={<LegalCentrePage />} />
             <Route path="legal-centre/:slug" element={<LegalDocRoute />} />
             <Route path="events" element={<PublicEventsPage />} />

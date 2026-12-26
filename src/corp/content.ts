@@ -18,6 +18,7 @@ export type Block =
   | { t: 'notice'; body: string }
   | { t: 'form'; heading: string; body?: string; form: FormKey }
   | { t: 'news'; heading: string }
+  | { t: 'ads'; eyebrow?: string; heading: string; intro?: string }
   | { t: 'cta'; heading: string; body?: string; actions: Action[] };
 
 export type FormKey =
@@ -86,6 +87,7 @@ export const corpNav: NavMenu[] = [
       { label: 'Membership', to: '/super-app/membership' },
       { label: 'Web App', to: '/super-app/web-app' },
       { label: 'Mobile App', to: '/download' },
+      { label: 'Pricing', to: '/pricing' },
     ],
   },
   {
@@ -107,9 +109,10 @@ export const corpNav: NavMenu[] = [
     items: [
       { label: 'Partner With Us', to: '/partnerships' },
       { label: 'Sponsors', to: '/partnerships/sponsors' },
-      { label: 'Partner Directory', to: '/partnerships/directory' },
+      { label: 'Partner Directory', to: '/partners' },
       { label: 'Sponsorship Packages', to: '/partnerships/packages' },
       { label: 'Partner Application', to: '/partnerships/apply' },
+      { label: 'Business Directory', to: '/directory' },
     ],
   },
   {
@@ -147,6 +150,7 @@ export const corpNav: NavMenu[] = [
       { label: 'CSR Partnerships', to: '/impact-csr/csr-partnerships' },
       { label: 'Donate', to: '/impact-csr/donate' },
       { label: 'Impact Reports', to: '/impact-csr/reports' },
+      { label: 'Impact & ESG Framework', to: '/impact' },
     ],
   },
   {
@@ -156,6 +160,7 @@ export const corpNav: NavMenu[] = [
       { label: 'Investment Overview', to: '/investors' },
       { label: 'Strategic Projects', to: '/investors/projects' },
       { label: 'Investor Enquiries', to: '/investors/enquiry' },
+      { label: 'Investment Framework', to: '/investment' },
     ],
   },
   {
@@ -165,8 +170,24 @@ export const corpNav: NavMenu[] = [
       { label: 'Contact Us', to: '/contact' },
       { label: 'Support', to: '/contact/support' },
       { label: 'FAQs', to: '/contact/faqs' },
+      { label: 'Legal & Policies', to: '/legal-centre' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Terms & Conditions', to: '/terms' },
+      { label: 'Cookie Policy', to: '/legal-centre/cookie-policy' },
+      { label: 'Accessibility', to: '/legal-centre/accessibility-statement' },
     ],
   },
+];
+
+/** Desktop header: seven dropdowns (playbook's ten menus grouped) so the bar stays uncluttered. */
+export const navMenus: { label: string; groups: string[] }[] = [
+  { label: 'About Us', groups: ['About Us'] },
+  { label: 'Ecosystem', groups: ['Our Ecosystem', 'Sports & Talent'] },
+  { label: 'Super App', groups: ['Super App'] },
+  { label: 'Partners & Business', groups: ['Partnerships', 'Commercial'] },
+  { label: 'Media & Impact', groups: ['Media & News', 'Impact & CSR'] },
+  { label: 'Investors', groups: ['Investors'] },
+  { label: 'Contact', groups: ['Contact'] },
 ];
 
 /** Social links are published only once verified (playbook §13.1). Add them here. */
@@ -733,21 +754,6 @@ export const corpPages: PageDef[] = [
     ],
   },
   {
-    path: '/partnerships/directory',
-    eyebrow: 'Partnerships',
-    title: 'Our partners and collaborators.',
-    lede: 'We value the organisations that contribute expertise, resources, networks and opportunities.',
-    image: media.handshakePartner,
-    blocks: [
-      {
-        t: 'text',
-        body: ['Explore our approved partner directory and learn more about each organisation. Logos are shown only where permission has been granted and the destination confirmed.'],
-      },
-      { t: 'notice', body: 'The partner directory is being populated. Approved partner and sponsor logos will appear here.' },
-      { t: 'cta', heading: 'Powered by partnerships. United by purpose.', actions: [{ label: 'Become a partner', to: '/partnerships/apply' }] },
-    ],
-  },
-  {
     path: '/partnerships/packages',
     eyebrow: 'Partnerships',
     title: 'Put your brand at the heart of sport.',
@@ -837,6 +843,12 @@ export const corpPages: PageDef[] = [
           'Event campaigns',
           'Marketplace placements',
         ],
+      },
+      {
+        t: 'ads',
+        eyebrow: 'Our partners advertise here',
+        heading: 'See how campaigns look across AfriSport Connect.',
+        intro: 'These organisations already advertise with us. Each format below is available to your brand.',
       },
       { t: 'notice', body: 'Availability and performance reporting are confirmed for each campaign.' },
       { t: 'form', heading: 'Request the media kit', form: 'commercial' },

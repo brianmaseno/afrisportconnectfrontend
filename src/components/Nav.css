@@ -334,7 +334,7 @@
 }
 
 /* Seven top-level entries need the room: the burger takes over earlier. */
-@media (max-width: 1160px) {
+@media (max-width: 1180px) {
   .nav-links {
     display: none;
   }
@@ -412,10 +412,6 @@ html[dir='rtl'] body { text-align: start; }
 .nav-panel-compact .nav-panel-item {
   padding: 10px 14px;
 }
-.nav-links .nav-top {
-  padding: 9px 9px;
-  font-size: 13.5px;
-}
 .nav-act-wide,
 .nav-act-mid {
   display: none;
@@ -429,15 +425,6 @@ html[dir='rtl'] body { text-align: start; }
 @media (min-width: 1500px) and (max-width: 1699px) {
   .nav-act-mid {
     display: inline-flex;
-  }
-}
-/* Ten entries need more room than seven did: burger below 1380px. */
-@media (max-width: 1380px) {
-  .nav-links {
-    display: none;
-  }
-  .menu-button {
-    display: block;
   }
 }
 .drawer-auth {
@@ -455,4 +442,32 @@ html[dir='rtl'] body { text-align: start; }
   .nav-inner {
     gap: 12px;
   }
+}
+
+/* Seven dropdowns: roomy spacing, grouped sections in the wide panels. */
+.nav-links .nav-top { padding: 10px 11px; font-size: 14px; white-space: nowrap; }
+.brand-word b { white-space: nowrap; }
+@media (max-width: 1500px) {
+  .brand-word small, .nav-actions .nav-signin { display: none; }
+}
+.nav-links { gap: 4px; flex-shrink: 0; }
+.nav-panel-wide { width: 560px; }
+.nav-panel-cols { display: grid; gap: 4px 18px; }
+.nav-panel-wide .nav-panel-cols { grid-template-columns: 1fr 1fr; }
+.nav-panel-title { margin: 6px 14px 4px; font-family: var(--font-body); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-soft); }
+.nav-panel-col { display: grid; align-content: start; gap: 2px; }
+
+/* Partners: always visible, gold accent */
+.nav-links .nav-partners { color: var(--gold-soft); border: 1px solid rgba(212, 175, 55, 0.45); }
+.nav-links .nav-partners:hover, .nav-links .nav-partners.active { background: rgba(212, 175, 55, 0.16); color: #fff; }
+.nav-links .nav-partners.active::after { display: none; }
+
+/* Eight entries incl. Partners: tighter rhythm between 1180 and 1500px */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  .nav-links { gap: 0; }
+  .nav-links .nav-top { padding: 10px 8px; font-size: 13.5px; }
+  .nav-inner { gap: 14px; }
+  .nav-actions { gap: 8px; }
+  .nav-actions .lang-switch select { padding: 6px 8px; font-size: 12.5px; max-width: 92px; }
+  .nav-actions .nav-cta { padding: 10px 16px; }
 }

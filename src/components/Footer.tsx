@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { API_ORIGIN } from '../lib/api';
 import { brand } from '../lib/media';
 import { BRAND } from '../lib/brand';
 import { corpNav, socialLinks } from '../corp/content';
@@ -85,7 +84,6 @@ export function Footer() {
                   {g.label}
                 </Link>
               ))}
-            <a href={`${API_ORIGIN}/admin/login`}>Admin sign in</a>
           </nav>
         </div>
 

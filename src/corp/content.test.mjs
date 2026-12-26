@@ -41,3 +41,24 @@ test('form keys used by pages exist and categories fit the ticket limit (40)', (
   for (const k of used) assert.ok(new RegExp(`\\n  ${k}: \\{`).test(form), k);
   for (const m of form.matchAll(/category: '([^']+)'/g)) assert.ok(m[1].length <= 40);
 });
+
+test('featured stories: unique slugs, sourced, and listed in the sitemap', () => {
+  const news = readFileSync(new URL('./news.ts', import.meta.url), 'utf8');
+  const slugs = [...news.matchAll(/slug: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+  assert.ok(slugs.length >= 3);
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.equal([...news.matchAll(/source: \{\r?\n/g)].length, slugs.length);
+  const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
+  for (const s of slugs) assert.ok(sitemap.includes(`/media/news/${s}`), s);
+});
+
+test('partner adverts point at logo files that exist', async () => {
+  const { existsSync } = await import('node:fs');
+  const p = readFileSync(new URL('./partners.ts', import.meta.url), 'utf8');
+  for (const m of p.matchAll(/logo: '(\/partner-logos\/[^']+)'/g)) assert.ok(existsSync(new URL(`../../public${m[1]}`, import.meta.url)), m[1]);
+});
+
+test('the public site does not link to the admin dashboard', () => {
+  const footer = readFileSync(new URL('../components/Footer.tsx', import.meta.url), 'utf8');
+  assert.ok(!/admin/i.test(footer));
+});
